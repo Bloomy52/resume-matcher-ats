@@ -9,16 +9,17 @@ python benchmarks/memory.py         # memory of the running app (Linux only)
 
 ## What is in here
 
-Each folder in `cases/` is one job: `posting.txt`, `resume_strong.txt` (a good fit) and `resume_partial.txt` (someone with a little overlap). You can upload any of them in the app and should see the score in `expected_scores.json`. Everyone in them is made up.
+Each folder in `cases/` is one job: `posting.txt`, `resume_strong.txt` (a good fit) and `resume_partial.txt` (someone with a little overlap). You can upload any of them in the app and should see the score in `expected_scores.json`. Twelve of them also have `letter_strong.txt` (specific, with examples) and `letter_weak.txt` (on topic, but only claims). `letters/` has one letter that could go to any employer and one unfilled template. Everyone in them is made up.
 
 - `tune-*` cases were used while building the engine.
 - `holdout-*` cases were written before the engine and only used to check it. Keep it that way: if you tune against them, write new ones.
 
-`run.py` reports three things:
+`run.py` reports four things:
 
 1. **Accuracy.** Every resume is scored against every posting. The strong resume should come first, then the partial one, then people from other fields.
 2. **Consistency.** The same resume and posting are changed in ways that should not matter (benefits text added, bullets reordered, saved as PDF or DOCX, and so on). The table shows how many points the score moved.
-3. **Real postings.** Optional. `skillspan/` has resumes written for six real postings from [SkillSpan](https://github.com/kris927b/SkillSpan). The postings are not copied here:
+3. **Cover letters.** The strong letter should beat the weak one by a wide margin. Generic letters, templates and letters for other jobs should score low. Drift works like the consistency table and should be 0.
+4. **Real postings.** Optional. `skillspan/` has resumes written for six real postings from [SkillSpan](https://github.com/kris927b/SkillSpan). The postings are not copied here:
 
    ```bash
    git clone --depth 1 https://github.com/kris927b/SkillSpan ../SkillSpan
