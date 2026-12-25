@@ -2,14 +2,13 @@
 # Copyright (c) 2026 Louie Bloomberg
 # SPDX-License-Identifier: AGPL-3.0-only
 
+import gc
 import re
 import io
 import os
 import json
-import urllib.request
 import zipfile
 from xml.etree import ElementTree
-from pypdf import PdfReader
 
 from scoring import Resume, extract_requirements, score_requirements
 from skills import CALENDAR, STOPWORDS, has_c_language, has_spring_framework, strip_graduation_dates
@@ -42,6 +41,7 @@ def read_env():
 def extract_text_from_pdf(pdf_bytes):
     """Extracts text from PDF bytes using pypdf. Returns empty string on error."""
     try:
+        from pypdf import PdfReader  # about 7 MiB, so it is only loaded once someone uploads a PDF
         reader = PdfReader(io.BytesIO(pdf_bytes))
         parts = []
         for page in reader.pages:
@@ -52,6 +52,10 @@ def extract_text_from_pdf(pdf_bytes):
     except Exception as e:
         print(f"Error extracting PDF: {e}")
         return ""
+    finally:
+        # pypdf's objects point at each other, so free them now instead of letting uploads pile up
+        reader = None
+        gc.collect()
 
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _MAX_DOCUMENT_XML = 20 * 1024 * 1024  # a small .docx can unzip to something enormous
@@ -302,6 +306,8 @@ def analyze_cover_letter(cover_letter_text, job_desc_text):
     }
 
 def _analyze_with_gemini(resume_text, job_desc_text, cover_letter_text, api_key):
+    import urllib.request  # only needed when Gemini is enabled
+
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={api_key}"
     
     prompt = (

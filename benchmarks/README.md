@@ -4,6 +4,7 @@ Numbers to check before and after touching the scoring code.
 
 ```bash
 python benchmarks/run.py --check    # scores and consistency; fails if anything moved
+python benchmarks/memory.py         # memory of the running app (Linux only)
 ```
 
 ## What is in here
@@ -31,3 +32,7 @@ Bump `ENGINE_VERSION` in `analyzer.py`, run `python benchmarks/run.py --write`, 
 ## Adding a case
 
 Make a folder in `cases/` with the three files, then run `--write`. Use made-up people and postings you wrote yourself.
+
+## Memory
+
+`memory.py` starts Gunicorn, uploads files, and adds up what the worker and master use. Pass `--docx` and `--pdf` to use your own files. A 64-bit Python needs quite a bit more than the 32-bit one on a Raspberry Pi 2B, so only compare numbers from the same machine.
