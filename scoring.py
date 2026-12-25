@@ -82,7 +82,9 @@ def _word_weight(word):
 
 _DEGREES = (
     (4, r"ph\.?\s?d\.?|doctorate|doctoral"),
-    (3, r"master(?:'?s)?(?: degree| of)|m\.?s\.?c?\.?(?= in| degree)|mba"),
+    # Abbreviations are case-sensitive, and 'MS Excel' is a program, not a degree
+    (3, r"master(?:'?s)?(?= degree| of| in\b)|(?-i:MBA|MEng|M\.?S\.?c?\.?(?=,? in\b| degree|,? (?!Office|Excel|Word|SQL|Access|Teams|Project|PowerPoint"
+        r"|Outlook|Windows|Dynamics|Azure|Visio|SharePoint|Paint)[A-Z][a-z])|M\.?A\.?(?= in\b))"),
     (2, r"bachelor(?:'?s)?|b\.?\s?s\.?\s?[cen]?\.?(?![a-z&])|b\.?\s?a\.?(?![a-z&])|bba|bsba|bsd|bfa|undergraduate degree|(?:college|university) degree"),
     (1, r"[Aa]ssociate(?:'?s)? (?:[Dd]egree|of)|A\.?A\.?S?\.?(?![A-Za-z&])|A\.?S\.?(?= in| degree| [A-Z])"),
 )
@@ -91,6 +93,17 @@ _BARE_DEGREE = re.compile(r"(?<!\w)(?:a |your )?(?:\w+ )?degree(?= in\b| or\b|$|
 _DEGREE_FIELDS = re.compile(
     r"^[^,;]{0,40}?\b(?:in|of)\s+(.+?)(?:,?\s*(?:or|and)\s+(?:an? )?(?:\w+ )?(?:related|similar|equivalent|relevant)\b[^,;.]*|\s+from\b.*|;|$)", re.IGNORECASE)
 _DEGREE_LABELS = {1: "Associate degree", 2: "Bachelor's degree", 3: "Master's degree", 4: "PhD"}
+
+
+# Dictionary skills that are also things people major in
+_MAJORS = frozenset(('statistics', 'data-science', 'software-engineering', 'cybersecurity', 'data-analysis', 'networking', 'web-development'))
+
+
+def _is_subject(part):
+    """False for the first thing after a list of majors that is not a major, such as 'Python' or 'strong Excel skills'."""
+    if re.match(r'\s*(?:advanced|strong|excellent|solid|proficien|experience|knowledge|knows?|plus|at least|minimum|\d)', part, re.IGNORECASE):
+        return False
+    return not any(w in TECH_SKILLS and w not in _MAJORS for w in words(canonicalise(part)))
 
 
 def _find_degree(text):
@@ -120,7 +133,7 @@ def _take_degree(sentence):
         names, taken = [], listed.start(1)
         for part in re.split(r'(,\s*(?:or|and)?\s*|\s+or\s+|\s+and\s+|/)', listed.group(1)):
             # 'Finance, Accounting, or Economics, advanced Excel skills': stop where the subjects stop
-            if re.match(r'\s*(?:advanced|strong|excellent|solid|proficien|experience|knowledge|knows?)', part, re.IGNORECASE):
+            if not _is_subject(part):
                 break
             taken += len(part)
             if re.search(r'\w{3}', part) and len(part.split()) <= 4 and _content(canonicalise(part)):
@@ -228,9 +241,14 @@ def extract_requirements(posting):
     found = {}
 
     def add(section, requirement, salience):
-        key = (requirement['kind'],) + tuple(sorted(requirement['options'])) if requirement['kind'] != 'degree' else ('degree',)
+        if requirement['kind'] == 'degree':
+            key = ('degree', requirement['level'])  # a required bachelor's and a preferred master's are two requirements
+        else:
+            key = (requirement['kind'],) + tuple(sorted(requirement['options']))
         weight = round(SECTION_WEIGHTS[section] * salience, 3)
         if key in found:
+            if not found[key]['options'] and requirement['options']:  # 'Bachelor's degree' first, its majors later
+                found[key].update(label=requirement['label'], options=requirement['options'])
             if weight > found[key]['weight']:
                 found[key].update(weight=weight, section=section)
             return
@@ -281,7 +299,7 @@ class Resume:
     def __init__(self, text):
         self.lines = []
         self.stems = set()
-        for raw in split_long_lines(text):
+        for raw in split_long_lines(text.replace('’', "'")):
             if raw:
                 found = set()
                 for w in words(canonicalise(raw)):

@@ -119,6 +119,20 @@ class TestScore(unittest.TestCase):
         self.assertGreater(score("BS Accounting", posting), score("BA History", posting))
         self.assertGreater(score("BA History", posting), score("No degree listed", posting))
 
+    def test_skills_after_a_degree_are_kept(self):
+        self.assertEqual(labels("Requirements\n- Bachelor's degree in Computer Science, Python and SQL required"),
+                         ["Bachelor's degree (Computer Science)", "python", "sql"])
+
+    def test_masters_abbreviations(self):
+        for line in ("MS Computer Science", "MSc Biology", "Master's in Biology", "Master\u2019s in Biology", "M.S. Biology", "MA in Economics", "MBA"):
+            self.assertEqual(Resume(line).degree, 3, line)
+        for line in ("MS Office and MS Excel", "Ms. Ortiz", "Scrum Master", "Boston, MA", "MS SQL Server"):
+            self.assertEqual(Resume(line).degree, 0, line)
+
+    def test_two_degree_levels_are_two_requirements(self):
+        found = extract_requirements("Requirements\n- Bachelor's degree in Biology\nPreferred\n- Master's degree in Biology")
+        self.assertEqual([(r["level"], r["section"]) for r in found], [(2, "required"), (3, "preferred")])
+
     def test_hostile_input_is_quick(self):
         started = time.perf_counter()
         for text in ("(" * 50000, "java or " * 6000, "a," * 25000, "bachelor of " * 4000):
