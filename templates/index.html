@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resume Matcher ATS Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
     <!-- Google Fonts: Outfit & Inter for premium typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -451,6 +451,13 @@
                                 
                             </div>
                             
+                            <!-- Where the points came from (hidden for older scans and Gemini) -->
+                            <div class="cl-breakdown-box hidden" id="res-cl-breakdown-box">
+                                <h3 class="box-inner-title">Where The Points Came From</h3>
+                                <div id="res-cl-breakdown"></div>
+                                <p class="requirement-evidence" id="res-cl-addressed"></p>
+                            </div>
+                            
                             <div class="coverletter-suggestions-box">
                                 <h3 class="sub-section-title">Suggestions for Cover Letter Optimization</h3>
                                 <div id="res-cl-suggestions-list" class="suggestions-list-stack">
@@ -526,6 +533,6 @@
             config: "{{ url_for('get_config') }}"
         };
     </script>
-    <script src="{{ url_for('static', filename='app.js') }}?v=3"></script>
+    <script src="{{ url_for('static', filename='app.js') }}?v=4"></script>
 </body>
 </html>
