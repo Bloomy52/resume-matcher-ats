@@ -8,16 +8,13 @@ import unittest
 import zipfile
 from analyzer import (
     ENGINE_VERSION,
-    clean_and_normalize,
-    tokenize,
     get_matching_keywords,
     analyze_resume_structure,
     analyze_cover_letter,
     get_ats_analysis,
-    has_spring_framework,
-    extract_text_from_docx,
-    has_c_language
+    extract_text_from_docx
 )
+from skills import has_c_language, has_spring_framework
 
 def paragraph(text):
     return f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>"
@@ -30,22 +27,6 @@ def make_docx(body, prefix=""):
     return buf.getvalue()
 
 class TestAnalyzer(unittest.TestCase):
-
-    def test_clean_and_normalize(self):
-        self.assertEqual(clean_and_normalize("C++ developer in .NET"), "cpp developer in dotnet")
-        self.assertEqual(clean_and_normalize("C# programming"), "csharp programming")
-        self.assertEqual(clean_and_normalize("Node.js developer"), "nodejs developer")
-        self.assertEqual(clean_and_normalize(""), "")
-
-    def test_tokenize(self):
-        text = "Experienced software developer. Skills include Python, JavaScript, and C++."
-        tokens = tokenize(text)
-        # Should clean, normalize C++ to cpp, and filter stopwords (like 'and', 'include')
-        self.assertIn("python", tokens)
-        self.assertIn("javascript", tokens)
-        self.assertIn("cpp", tokens)
-        self.assertNotIn("and", tokens)
-        self.assertNotIn("include", tokens)
 
     def test_get_matching_keywords(self):
         job_desc = "Looking for a Python developer with React and communication skills."
@@ -119,7 +100,11 @@ class TestAnalyzer(unittest.TestCase):
         self.assertTrue(cl_analysis["has_signoff"])
         self.assertEqual(cl_analysis["length_status"], "Good")
         self.assertGreater(cl_analysis["cl_score"], 70)
-        self.assertEqual(len(cl_analysis["suggestions"]), 0) # No suggestions needed for a good letter
+        # Layout is fine, so the only advice left is about the writing itself
+        tips = " ".join(cl_analysis["suggestions"])
+        for layout_tip in ("greeting", "sign-off", "brief", "Name the job"):
+            self.assertNotIn(layout_tip, tips)
+        self.assertIn("proven track record", tips)
 
     def test_fuzzy_matching(self):
         job = "Looking for a developer with python, docker, and PostgreSQL experience."

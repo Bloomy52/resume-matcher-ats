@@ -6,7 +6,7 @@
 // Pinned version, loaded from the jsDelivr CDN. Keep in sync with pages/package.json.
 import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
 
-const PY_FILES = ['analyzer.py', 'posting.py', 'scoring.py', 'skills.py', 'term_weights.txt', 'demo_core.py', 'bridge.py'];
+const PY_FILES = ['analyzer.py', 'cover_letter.py', 'posting.py', 'scoring.py', 'skills.py', 'term_weights.txt', 'demo_core.py', 'bridge.py'];
 let pyodide = null;
 let analyzeJson = null;
 
