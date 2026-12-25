@@ -10,11 +10,11 @@ import json
 import zipfile
 from xml.etree import ElementTree
 
+from cover_letter import analyze_cover_letter
 from scoring import Resume, extract_requirements, score_requirements
-from skills import CALENDAR, STOPWORDS, has_c_language, has_spring_framework, strip_graduation_dates
 
 # Bump this whenever the same input can produce a different score. Saved with every scan.
-ENGINE_VERSION = "2.0"
+ENGINE_VERSION = "2.1"
 MAX_TEXT_CHARS = 50000  # about 15 pages; keeps a pasted novel from tying up a Raspberry Pi
 
 # Loading Environment Variables
@@ -117,38 +117,6 @@ def _docx_paragraph_text(node):
             parts.append(_docx_paragraph_text(child))
     return "".join(parts)
 
-def clean_and_normalize(text):
-    """Cleans text by converting to lowercase, stripping graduation dates, and replacing special language terms."""
-    if not text:
-        return ""
-    # Strip graduation date patterns before normalizing
-    text = strip_graduation_dates(text)
-    
-    # Normalize programming languages/terms with special chars
-    text = text.lower()
-    text = text.replace("c++", "cpp")
-    text = text.replace("c#", "csharp")
-    text = text.replace(".net", "dotnet")
-    text = re.sub(r'\b([a-z]+)\.js\b', r'\1js', text)  # node.js -> nodejs, react.js -> reactjs
-    text = re.sub(r'\bci\s*/\s*cd\b', 'cicd', text)
-    return text
-
-def tokenize(text):
-    """Splits text into lowercase alphabetic/numeric tokens, filtering out stopwords."""
-    cleaned = clean_and_normalize(text)
-    if not cleaned:
-        return []
-    # Match words: letters, numbers, and dashes inside words
-    words = re.findall(r'\b[a-z0-9]+(?:\-[a-z0-9]+)*\b', cleaned)
-    # Filter out numeric-only tokens, stopwords, and short words
-    tokens = [w for w in words if w not in STOPWORDS and w not in CALENDAR and len(w) > 1 and not w.isdigit()]
-    
-    # Filter out seasonal/academic 'spring'
-    if "spring" in tokens and not has_spring_framework(text):
-        tokens = [t for t in tokens if t != "spring"]
-        
-    return tokens
-
 def match_requirements(resume_text, job_desc_text):
     """Scores the resume against every requirement in the posting. Returns (score, requirement results)."""
     return score_requirements(extract_requirements(job_desc_text), Resume(resume_text))
@@ -243,66 +211,6 @@ def analyze_resume_structure(resume_text):
         "missing_headers": missing_headers,
         "metrics_count": num_metrics,
         "action_verbs_found": found_verbs[:8] # return top 8 found
-    }
-
-def analyze_cover_letter(cover_letter_text, job_desc_text):
-    """Analyzes cover letter length, layout, and keyword optimization."""
-    if not cover_letter_text or not cover_letter_text.strip():
-        return None
-        
-    cl_lower = cover_letter_text.lower().strip()
-    
-    word_count = len(cover_letter_text.split())
-    
-    # Heuristics:
-    # 1. Look for recruiter greeting in the opening lines
-    opening = cl_lower[:200]
-    has_greeting = bool(re.search(r'\b(?:dear|hello|greetings|hiring manager|hiring team|recruiting team|to whom it may concern)\b', opening))
-    
-    # 2. Check sign-off in the closing lines (a name may follow it)
-    closing = cl_lower[-150:]
-    has_signoff = bool(re.search(r'\b(?:sincerely|regards|respectfully|thank you|thanks|yours truly|cordially)\b', closing))
-    
-    # 3. Check for job description keyword alignment
-    job_tokens = set(tokenize(job_desc_text))
-    cl_tokens = set(tokenize(cover_letter_text))
-    overlap = len(job_tokens.intersection(cl_tokens))
-    
-    # 4. Length scoring
-    if 150 <= word_count <= 450:
-        length_status = "Good"
-    elif word_count < 150:
-        length_status = "Too Short"
-    else:
-        length_status = "Too Long"
-        
-    # Cover letter rating out of 100
-    cl_score = 40 # Base score for submitting
-    if has_greeting: cl_score += 15
-    if has_signoff: cl_score += 15
-    if length_status == "Good": cl_score += 15
-    cl_score += min(15, overlap * 2.0) # Overlap bonus up to 15 points
-    
-    suggestions = []
-    if not has_greeting:
-        suggestions.append("Add a formal greeting at the beginning (e.g., 'Dear Hiring Manager' or 'Dear [Company] Recruiting Team').")
-    if not has_signoff:
-        suggestions.append("Add a formal sign-off at the end (e.g., 'Sincerely' or 'Best regards') followed by your name.")
-    if length_status == "Too Short":
-        suggestions.append(f"Your cover letter is very brief ({word_count} words). Aim for at least 200-300 words to explain your motivation.")
-    elif length_status == "Too Long":
-        suggestions.append(f"Your cover letter is lengthy ({word_count} words). Keep it concise (under 400 words) to respect the recruiter's time.")
-    if overlap < 5:
-        suggestions.append("Incorporate more key technical terms and skills from the job description to demonstrate alignment.")
-        
-    return {
-        "word_count": word_count,
-        "cl_score": int(cl_score),
-        "has_greeting": has_greeting,
-        "has_signoff": has_signoff,
-        "keyword_overlap": overlap,
-        "length_status": length_status,
-        "suggestions": suggestions
     }
 
 def _analyze_with_gemini(resume_text, job_desc_text, cover_letter_text, api_key):
@@ -496,7 +404,7 @@ def get_ats_analysis(resume_text, job_desc_text, cover_letter_text=None, parser_
     struct_metrics = analyze_resume_structure(resume_text)
     
     # 3. Analyze cover letter if provided
-    cl_metrics = analyze_cover_letter(cover_letter_text, job_desc_text)
+    cl_metrics = analyze_cover_letter((cover_letter_text or "")[:MAX_TEXT_CHARS], job_desc_text, resume_text)
     
     # 4. Calculate Interview Likelihood
     # A mix of match score, structure completeness, and metrics presence.
