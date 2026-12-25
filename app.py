@@ -68,7 +68,7 @@ def extract_candidate_info(resume_text):
     
     # Name heuristic: First non-empty line (truncated to first few words)
     lines = [line.strip() for line in resume_text.split('\n') if line.strip()]
-    name = "Unknown Candidate"
+    name = "Your Resume"
     if lines:
         for line in lines[:5]:  # Look in the first 5 lines for name
             if len(line) < 40 and not any(k in line.lower() for k in ["resume", "cv", "email", "phone", "http", "@", "+"]):
@@ -213,7 +213,7 @@ def get_candidates():
                 SELECT id, name, email, phone, job_title, match_score, 
                        interview_likelihood, likelihood_percentage, created_at 
                 FROM candidates 
-                ORDER BY match_score DESC, created_at DESC
+                ORDER BY created_at DESC, id DESC
             ''')
             rows = cursor.fetchall()
             candidates = []
@@ -245,7 +245,7 @@ def get_candidate_detail(candidate_id):
             ''', (candidate_id,))
             r = cursor.fetchone()
             if not r:
-                return jsonify({"error": "Candidate not found"}), 404
+                return jsonify({"error": "Scan not found"}), 404
                 
             return jsonify({
                 "id": r["id"],
@@ -269,7 +269,7 @@ def delete_candidate(candidate_id):
             cursor = conn.execute("DELETE FROM candidates WHERE id = ?", (candidate_id,))
             conn.commit()
             if cursor.rowcount == 0:
-                return jsonify({"error": "Candidate not found"}), 404
+                return jsonify({"error": "Scan not found"}), 404
             return jsonify({"success": True})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
