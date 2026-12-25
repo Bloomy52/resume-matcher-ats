@@ -1206,6 +1206,20 @@ body {
     color: var(--color-danger);
 }
 
+/* Cover letter breakdown */
+.cl-breakdown-box {
+    margin-bottom: 24px;
+}
+
+.cl-part {
+    margin: 0 0 14px;
+    font-size: 13px;
+}
+
+.cl-part .likelihood-progress-bar {
+    margin-top: 6px;
+}
+
 /* Requirement breakdown */
 .requirements-box {
     margin-top: 1.5rem;
