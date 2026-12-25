@@ -1,4 +1,6 @@
-# Resume Matching & Analysis System (ATS)
+# Resume Matcher ATS
+
+Checks your resume the way a picky reader would: one job requirement at a time.
 
 > [!IMPORTANT]
 > This project is designed to be highly lightweight and resource-efficient. It is optimized to run on low-memory devices (such as a Raspberry Pi 2B) with a memory footprint target of **under 50MiB**.
@@ -6,14 +8,14 @@ When I tested it on my Raspberry Pi 2B, the usage seemed to be around 32MiB with
 
 ## Overview
 
-**Resume Matcher ATS** is a Resume Matching Applicant Tracking System (ATS) Portal and Candidate Analyzer. It extracts details from candidate resumes and cover letters (PDF, DOCX, TXT), analyzes them against a target job description using custom NLP algorithms, and ranks the candidates inside a streamlined dashboard.
+**Resume Matcher ATS** is for students and early-career applicants. Give it your resume, a job posting, and a cover letter if you have one. It shows you what the job asks for, which line of your resume answers it, and what to fix before you apply. It's not a tool for ranking applicants.
 
 Key capabilities include:
-*   **Resume Parsing & Info Extraction:** Extracts candidate contact details (names, emails, phones) using regular expressions and heuristics.
+*   **Resume Parsing & Info Extraction:** Reads your name, email, and phone number from your resume so you can check they come through.
 *   **Requirement Matching Engine:** Breaks the job description into separate requirements, checks each one against the resume, and shows the line that proves it. All in pure Python without heavy NLP libraries.
 *   **Structural Resume Audit:** Scans for essential headers, quantified impact metrics, and action verbs.
 *   **Cover Letter Evaluation:** Checks whether a letter talks about this job, backs it up with real examples, and was written for this company, then tells you what to fix first.
-*   **Pipeline Persistence:** Uses an SQLite database to store candidate info and match analysis.
+*   **Saved Scans:** Keeps every job you've checked in an SQLite database, newest first.
 
 ---
 
@@ -35,7 +37,7 @@ The demo runs entirely in your browser. The Python analyzer is executed with [Py
 
 But... There are some limitations that you should be aware of:
 1. **No Cover Letters.** You can only upload resumes in the Demo Mode.
-2. **The Demo Mode is non-persistent.** That means the candidate data does not get saved after presenting it to you. Once you reload the page or ask for a new scan, your scan is gone.
+2. **The Demo Mode is non-persistent.** That means your results don't get saved after you see them. Once you reload the page or ask for a new scan, your scan is gone.
 3. **The Demo Mode only accepts DOCX and PDFs.** For simplicity, the TXT files are not accepted as a valid upload.
 4. **No Gemini API.** Gemini isn't available in the demo mode. You can only use the Local NLP engine.
 
@@ -156,7 +158,7 @@ This project uses a custom NLP algorithm to analyze your resumes and cover lette
 
 As a rough guide, 80 and up is a strong match, 55 to 79 is worth tailoring, and below that something big is missing. The same resume and posting always get the same score.
 
-**Interview Likelihood** is the match score plus small bonuses for quantified wins (numbers, percentages), clean section headers, and a solid cover letter if you upload one.
+**Application Readiness** is the match score plus small bonuses for quantified wins (numbers, percentages), clean section headers, and a solid cover letter if you upload one. It tells you how ready your application is, not your odds of getting an interview.
 
 ### Cover letters
 
@@ -234,10 +236,12 @@ Scans you saved before version 0.5.0 used the old engine, so don't compare their
 | GET    | `/`                     | Renders the main dashboard |
 | GET    | `/api/config`           | Returns `{"gemini_enabled": bool}` |
 | POST   | `/api/analyze`          | Accepts a resume file (and optional cover letter) plus a job description; returns the full match analysis |
-| GET    | `/api/candidates`       | Lists all scanned candidates, ranked by match score |
-| GET    | `/api/candidates/<id>`  | Returns full analysis detail for one candidate |
-| DELETE | `/api/candidates/<id>`  | Deletes a candidate record |
+| GET    | `/api/candidates`       | Lists your saved scans, newest first |
+| GET    | `/api/candidates/<id>`  | Returns the full analysis for one scan |
+| DELETE | `/api/candidates/<id>`  | Deletes a scan |
 | GET    | `/license`              | Renders the full AGPL-3.0 license text |
+
+The paths and field names still say `candidate`, and readiness is still `likelihood_percentage`, so older saved scans and scripts keep working.
 
 ---
 

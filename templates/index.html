@@ -7,8 +7,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume Matcher ATS Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+    <title>Resume Matcher</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
     <!-- Google Fonts: Outfit & Inter for premium typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +38,7 @@
                         </svg>
                     </button>
                 </div>
-                <div class="logo-tagline">Resume Matching ATS Portal</div>
+                <div class="logo-tagline">Resume &amp; Cover Letter Checker</div>
             </div>
             
             <div class="sidebar-action">
@@ -47,23 +47,23 @@
                         <line x1="12" y1="5" x2="12" y2="19"></line>
                         <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    New Candidate Scan
+                    New Scan
                 </button>
             </div>
             
             <nav class="sidebar-nav" aria-label="Main Navigation">
-                <div class="nav-section-title">Candidate Pipelines</div>
+                <div class="nav-section-title">My Scans</div>
                 
                 <!-- Loading State for Sidebar -->
                 <div id="sidebar-loading" class="sidebar-loading-spinner hidden">
                     <div class="spinner-small"></div>
-                    <span>Fetching candidates...</span>
+                    <span>Loading your scans...</span>
                 </div>
                 
                 <!-- Candidate List Container -->
                 <ul id="candidate-list" class="candidate-menu" role="menu">
                     <!-- Dynamic Items Inject here -->
-                    <li class="empty-list-placeholder">No candidates scanned yet. Run a new scan to get started.</li>
+                    <li class="empty-list-placeholder">No scans yet. Add your resume and a job posting to get started.</li>
                 </ul>
             </nav>
             
@@ -91,11 +91,7 @@
                             <line x1="3" y1="18" x2="21" y2="18"></line>
                         </svg>
                     </button>
-                    <h1 id="page-title" class="page-title">Candidate Analyzer</h1>
-                </div>
-                <div class="header-profile">
-                    <span class="profile-role">Recruiter Mode</span>
-                    <div class="profile-avatar">HR</div>
+                    <h1 id="page-title" class="page-title">Check Your Resume</h1>
                 </div>
             </header>
             
@@ -105,8 +101,8 @@
                     
                     <!-- Left Side: Inputs -->
                     <div class="scan-inputs-form">
-                        <h2 class="section-heading">Application Parameters</h2>
-                        <p class="section-subheading">Provide the target job metrics and upload the candidate credentials to run the match audit.</p>
+                        <h2 class="section-heading">What Are You Applying For?</h2>
+                        <p class="section-subheading">Paste the job posting and add your resume. You'll see what matches, what's missing, and what to fix first.</p>
                         
                         <form id="form-ats-scan" method="POST" enctype="multipart/form-data">
                             
@@ -116,8 +112,8 @@
                                     <input type="text" id="input-job-title" name="job_title" class="form-control" placeholder="e.g. Software Engineering Intern" required>
                                 </div>
                                 <div class="form-group flex-1">
-                                    <label for="input-candidate-name" class="form-label">Candidate Name (Optional)</label>
-                                    <input type="text" id="input-candidate-name" name="candidate_name" class="form-control" placeholder="Auto-extracted if blank">
+                                    <label for="input-candidate-name" class="form-label">Your Name (Optional)</label>
+                                    <input type="text" id="input-candidate-name" name="candidate_name" class="form-control" placeholder="Read from your resume if blank">
                                 </div>
                             </div>
                             
@@ -128,7 +124,7 @@
                             
                             <div class="file-upload-row">
                                 <div class="form-group flex-1">
-                                    <label class="form-label">Candidate Resume (PDF, DOCX, TXT)</label>
+                                    <label class="form-label">Your Resume (PDF, DOCX, TXT)</label>
                                     <div class="drop-zone" id="drop-zone-resume">
                                         <input type="file" id="input-resume" name="resume" accept=".pdf,.docx,.txt" class="file-input" required>
                                         <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -178,7 +174,7 @@
                             
                             <div class="form-actions">
                                 <button type="submit" id="btn-submit-scan" class="btn btn-primary btn-large flex-1">
-                                    <span>Run ATS Fit Scan</span>
+                                    <span>Check My Resume</span>
                                     <div class="loader-spinner hidden" id="scan-btn-spinner"></div>
                                 </button>
                             </div>
@@ -191,17 +187,17 @@
                         <div class="tip-card">
                             <h3 class="tip-title">
                                 <svg class="tip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                                Pi Server Optimization
+                                Good to Know
                             </h3>
-                            <p class="tip-text">This server parses files directly on local hardware without using cloud APIs. Large PDFs (e.g. scanned image PDFs) are not supported. Upload text-based PDFs or simple text files for maximum accuracy.</p>
+                            <p class="tip-text">Your files stay on this server unless you choose Gemini. Scanned PDFs are just pictures of text and won't work, so upload a PDF, Word, or text file you can select text in.</p>
                         </div>
                         
                         <div class="tip-card">
                             <h3 class="tip-title">
                                 <svg class="tip-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 22 22 22"></polygon><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                                Beat the Screening Bots
+                                How to Use Your Score
                             </h3>
-                            <p class="tip-text">ATS software values key skill density and document structure. Use this dashboard from a recruiter's view to find the exact gaps (missing keywords, structure) keeping your resume from being selected.</p>
+                            <p class="tip-text">Hiring software helps sort resumes, but people still make the call. Treat a missing requirement as a reminder to mention something you've really done, not a word to stuff in.</p>
                         </div>
                         
                         <div class="sample-templates-box">
@@ -248,7 +244,7 @@
                                 <line x1="10" y1="11" x2="10" y2="17"></line>
                                 <line x1="14" y1="11" x2="14" y2="17"></line>
                             </svg>
-                            Remove Candidate
+                            Delete Scan
                         </button>
                     </div>
                 </div>
@@ -259,7 +255,7 @@
                     <!-- Score Meter -->
                     <div class="metric-card main-score-card">
                         <div class="metric-card-header">
-                            <span class="metric-card-title">Overall Match Score</span>
+                            <span class="metric-card-title">Match Score</span>
                         </div>
                         <div class="score-circle-container">
                             <svg class="score-ring-svg" viewBox="0 0 120 120">
@@ -274,21 +270,21 @@
                         <div class="score-analysis-caption" id="res-score-caption">Analyzing match alignment...</div>
                     </div>
                     
-                    <!-- Interview Likelihood Panel -->
+                    <!-- Application Readiness Panel -->
                     <div class="metric-card likelihood-details-card">
                         <div class="metric-card-header">
-                            <span class="metric-card-title">Interview Likelihood</span>
+                            <span class="metric-card-title">Application Readiness</span>
                         </div>
                         <div class="likelihood-status-box">
                             <div class="likelihood-percent-row">
-                                <span class="likelihood-percentage-large" id="res-likelihood-pct">0%</span>
-                                <span class="likelihood-caption">Screening Threshold Probability</span>
+                                <span class="likelihood-percentage-large" id="res-likelihood-pct">0</span>
+                                <span class="likelihood-caption">Out of 100</span>
                             </div>
                             <div class="likelihood-progress-bar">
                                 <div class="likelihood-progress-fill" id="res-likelihood-bar" style="width: 0%"></div>
                             </div>
                             <p class="likelihood-explanation-text" id="res-likelihood-desc">
-                                Based on keyword density, core competency mapping, and document structural completeness.
+                                Your match score, plus a few points for results with numbers, clear section headings, and a strong cover letter. It is not your odds of getting an interview.
                             </p>
                         </div>
                     </div>
@@ -296,7 +292,7 @@
                     <!-- Resume Density & Structural Metrics -->
                     <div class="metric-card document-meta-card">
                         <div class="metric-card-header">
-                            <span class="metric-card-title">Document Composition</span>
+                            <span class="metric-card-title">Your Resume at a Glance</span>
                         </div>
                         <div class="doc-meta-stats-list">
                             <div class="doc-meta-item">
@@ -304,16 +300,16 @@
                                 <span class="meta-value" id="res-meta-words">0</span>
                             </div>
                             <div class="doc-meta-item">
-                                <span class="meta-label">Quantified Impact Metrics</span>
+                                <span class="meta-label">Results With Numbers</span>
                                 <span class="meta-value" id="res-meta-numbers">0</span>
                             </div>
                             <div class="doc-meta-item">
-                                <span class="meta-label">Core Action Verbs</span>
+                                <span class="meta-label">Action Verbs</span>
                                 <span class="meta-value" id="res-meta-verbs">0</span>
                             </div>
                         </div>
                         <div class="action-verbs-list-box">
-                            <span class="verbs-list-label">Identified Action Verbs:</span>
+                            <span class="verbs-list-label">Action verbs found:</span>
                             <div class="verbs-chips-container" id="res-meta-verbs-list">
                                 <!-- Dynamic chips inject -->
                             </div>
@@ -326,13 +322,13 @@
                 <div class="results-tabs-container">
                     <div class="tabs-nav-bar" role="tablist">
                         <button class="tab-nav-btn active" id="tab-btn-keywords" role="tab" aria-selected="true" aria-controls="tab-panel-keywords">
-                            Keyword Fit Matrix
+                            Requirements
                         </button>
                         <button class="tab-nav-btn" id="tab-btn-suggestions" role="tab" aria-selected="false" aria-controls="tab-panel-suggestions">
-                            ATS Optimization suggestions
+                            What to Fix
                         </button>
                         <button class="tab-nav-btn" id="tab-btn-coverletter" role="tab" aria-selected="false" aria-controls="tab-panel-coverletter">
-                            Cover Letter Audit
+                            Cover Letter
                         </button>
                     </div>
                     
@@ -371,7 +367,7 @@
                                         <line x1="18" y1="6" x2="6" y2="18"></line>
                                         <line x1="6" y1="6" x2="18" y2="18"></line>
                                     </svg>
-                                    Missing Keywords (Critical Gaps)
+                                    Missing Skills &amp; Terms
                                 </h3>
                                 <div class="keyword-chips-container" id="res-kws-missing">
                                     <!-- Inject chips -->
@@ -395,7 +391,7 @@
                             
                             <!-- Detailed Recommendations List -->
                             <div class="suggestions-main-box">
-                                <h3 class="sub-section-title">Actionable Resume Improvements</h3>
+                                <h3 class="sub-section-title">Suggested Improvements</h3>
                                 <div id="res-suggestions-list" class="suggestions-list-stack">
                                     <!-- Inject recommendation items -->
                                 </div>
@@ -403,8 +399,8 @@
                             
                             <!-- Structure Checklist Sidebar -->
                             <div class="suggestions-checklist-box">
-                                <h3 class="sub-section-title">Standard Section Audit</h3>
-                                <p class="sidebar-info-desc">Professional resumes require defined structural tags. If marked missing, ensure you write a clear header on its own line.</p>
+                                <h3 class="sub-section-title">Resume Sections</h3>
+                                <p class="sidebar-info-desc">Most resumes have these sections. If one is marked missing, give it a clear heading on its own line.</p>
                                 
                                 <div class="checklist-items-stack" id="res-checklist-stack">
                                     <!-- Inject structure checklist -->
@@ -422,7 +418,7 @@
                                 
                                 <!-- Cover Letter Score -->
                                 <div class="cl-score-box">
-                                    <span class="cl-score-label">Cover Letter Alignment</span>
+                                    <span class="cl-score-label">Cover Letter Score</span>
                                     <div class="cl-score-circle">
                                         <span class="cl-score-val" id="res-cl-score">0</span>
                                         <span class="cl-score-max">/100</span>
@@ -432,15 +428,15 @@
                                 
                                 <!-- Checklist & Metrics -->
                                 <div class="cl-checklist-box">
-                                    <h3 class="box-inner-title">formatting Checklist</h3>
+                                    <h3 class="box-inner-title">Formatting Checklist</h3>
                                     <ul class="cl-checks-list">
                                         <li id="res-cl-check-greeting">
                                             <span class="check-icon"></span>
-                                            Formal Recruiter Salutation
+                                            Greeting
                                         </li>
                                         <li id="res-cl-check-signoff">
                                             <span class="check-icon"></span>
-                                            Formal Sign-off & Signature
+                                            Sign-off
                                         </li>
                                         <li id="res-cl-check-length">
                                             <span class="check-icon"></span>
@@ -459,7 +455,7 @@
                             </div>
                             
                             <div class="coverletter-suggestions-box">
-                                <h3 class="sub-section-title">Suggestions for Cover Letter Optimization</h3>
+                                <h3 class="sub-section-title">How to Improve Your Letter</h3>
                                 <div id="res-cl-suggestions-list" class="suggestions-list-stack">
                                     <!-- Inject cover letter suggestions -->
                                 </div>
@@ -476,7 +472,7 @@
                                 <line x1="9" y1="19" x2="10" y2="19"></line>
                             </svg>
                             <h3 class="empty-state-title">No Cover Letter Scanned</h3>
-                            <p class="empty-state-desc">You did not upload a cover letter during this scan. Uploading a custom-aligned cover letter can boost recruiter interest and match scores by demonstrating dedication.</p>
+                            <p class="empty-state-desc">You didn't add a cover letter to this scan. Run a new one with your letter to see how well it fits the job.</p>
                         </div>
                         
                     </div>
@@ -503,7 +499,7 @@
                 <div class="modal-app-title">Resume Matcher ATS</div>
                 <div class="modal-app-meta">Copyright © 2026 Louie Bloomberg</div>
                 <div class="modal-about-text">
-                   A simple, self-hosted tool for comparing resumes and cover letters against a job description. It highlights strong matches, identifies missing keywords, and provides quick feedback to help candidates understand how well their resume aligns with the role.
+                   A simple, self-hosted tool for comparing resumes and cover letters against a job description. It's built for students and early-career applicants who want to see what a job asks for, what their resume already shows, and what to fix.
                 </div>
                 <div class="modal-about-meta-row">
                     <span>Version {{ app_version }}</span>
@@ -533,6 +529,6 @@
             config: "{{ url_for('get_config') }}"
         };
     </script>
-    <script src="{{ url_for('static', filename='app.js') }}?v=4"></script>
+    <script src="{{ url_for('static', filename='app.js') }}?v=5"></script>
 </body>
 </html>
