@@ -12,7 +12,7 @@ Key capabilities include:
 *   **Resume Parsing & Info Extraction:** Extracts candidate contact details (names, emails, phones) using regular expressions and heuristics.
 *   **Requirement Matching Engine:** Breaks the job description into separate requirements, checks each one against the resume, and shows the line that proves it. All in pure Python without heavy NLP libraries.
 *   **Structural Resume Audit:** Scans for essential headers, quantified impact metrics, and action verbs.
-*   **Cover Letter Evaluation:** Evaluates cover letters for greetings, sign-offs, keyword alignment, and formatting suggestions.
+*   **Cover Letter Evaluation:** Checks whether a letter talks about this job, backs it up with real examples, and was written for this company, then tells you what to fix first.
 *   **Pipeline Persistence:** Uses an SQLite database to store candidate info and match analysis.
 
 ---
@@ -82,7 +82,7 @@ pip install --no-cache-dir -r requirements.txt
 ### 3. Run Tests
 Verify the analyzer logic and custom calculations:
 ```bash
-python -m unittest test_analyzer test_scoring
+python -m unittest test_analyzer test_scoring test_cover_letter
 ```
 
 To check that the scores still make sense, run the benchmark too. See [benchmarks/README.md](benchmarks/README.md).
@@ -158,6 +158,19 @@ As a rough guide, 80 and up is a strong match, 55 to 79 is worth tailoring, and 
 
 **Interview Likelihood** is the match score plus small bonuses for quantified wins (numbers, percentages), clean section headers, and a solid cover letter if you upload one.
 
+### Cover letters
+
+A cover letter gets its own score out of 100:
+
+| Points | What it looks for |
+|--------|-------------------|
+| 40     | It talks about what the job needs, using the same requirements as the resume score |
+| 30     | It backs that up with things you did, ideally with a number |
+| 15     | It names the job, and the company if the posting says who it is |
+| 15     | It has a greeting, a sign-off, and 150 to 450 words |
+
+Leaving `[Company Name]` in there costs 25 points. A letter that never names this job or company can't score above 60. Pasting in the job description doesn't work either.
+
 Scans you saved before version 0.5.0 used the old engine, so don't compare their scores with new ones. New scans show the engine version next to the parser name.
 
 ### Data sources
@@ -176,6 +189,7 @@ Scans you saved before version 0.5.0 used the old engine, so don't compare their
 ├── .gitignore              # gitignore file for the repository. Includes Python Template and SQLite database
 ├── analyzer.py             # Text extraction, structure checks, and the full report
 ├── posting.py              # Splits a job description into sections and drops the filler
+├── cover_letter.py         # Scores cover letters against the same requirements
 ├── scoring.py              # Turns a posting into requirements and scores the resume against them
 ├── skills.py               # Skill dictionary, spelling variants, and word stemming
 ├── term_weights.txt        # How much each word says about a job (generated)
@@ -190,6 +204,7 @@ Scans you saved before version 0.5.0 used the old engine, so don't compare their
 ├── demo_core.py            # Framework-free demo logic shared by the Flask and in-browser demos
 ├── test_analyzer.py        # Unit tests for the analyzer
 ├── test_scoring.py         # Unit tests for posting parsing and requirement scoring
+├── test_cover_letter.py    # Unit tests for cover letter scoring
 ├── benchmarks/             # Example jobs and resumes that check accuracy, consistency, and memory
 ├── tools/                  # Script that rebuilds term_weights.txt
 ├── pyproject.toml          # Python packaging configuration
@@ -231,6 +246,7 @@ Scans you saved before version 0.5.0 used the old engine, so don't compare their
 - **Upload size is capped at 5MB.** 5MB is larger than a resume and a cover letter combined. Why would you have a 5MB resume anyways?
 - **Concurrent writes are not supported.** We aren't using PostgreSQL here, so concurrent writes are not supported. Deal with it.
 - **It reads words, not meaning.** If the posting says "stakeholder engagement" and your resume says "kept clients happy", it won't connect the two. Messy postings with long company stories also score lower than tidy ones.
+- **Cover letter scores are about substance, not style.** It can tell that you gave an example. It can't tell whether the example is any good, so have a person read it too.
 - **English only.** The skill list and word weights are in English.
 - **PDF/DOCX Parsing.** Due to this being super lightweight, the text extraction algorithms don't do well with graphics, columns, tables, pictures, and fancy formatting. Keep it to boring paragraphs and bullet points. 
 
