@@ -6,7 +6,7 @@
 // Pinned version, loaded from the jsDelivr CDN. Keep in sync with pages/package.json.
 import { loadPyodide } from 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs';
 
-const PY_FILES = ['analyzer.py', 'demo_core.py', 'bridge.py'];
+const PY_FILES = ['analyzer.py', 'posting.py', 'scoring.py', 'skills.py', 'term_weights.txt', 'demo_core.py', 'bridge.py'];
 let pyodide = null;
 let analyzeJson = null;
 
@@ -14,9 +14,9 @@ async function init() {
     const base = new URL('../', self.location.href);
 
     pyodide = await loadPyodide();
-    await pyodide.loadPackage(['micropip', 'lxml']);
+    await pyodide.loadPackage('micropip');
 
-    // pypdf and python-docx ship with the site, so PyPI is not needed at runtime.
+    // pypdf ships with the site, so PyPI is not needed at runtime.
     const manifest = await (await fetch(new URL('wheels/manifest.json', base))).json();
     const micropip = pyodide.pyimport('micropip');
     await micropip.install(manifest.wheels.map((w) => new URL(`wheels/${w}`, base).href));

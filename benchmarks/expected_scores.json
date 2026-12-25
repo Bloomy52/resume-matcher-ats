@@ -1,0 +1,70 @@
+{
+  "holdout-civil": {
+    "partial": 30,
+    "strong": 90
+  },
+  "holdout-design": {
+    "partial": 26,
+    "strong": 90
+  },
+  "holdout-finance": {
+    "partial": 43,
+    "strong": 96
+  },
+  "holdout-frontend": {
+    "partial": 22,
+    "strong": 93
+  },
+  "holdout-socialwork": {
+    "partial": 37,
+    "strong": 91
+  },
+  "holdout-supplychain": {
+    "partial": 24,
+    "strong": 90
+  },
+  "tune-accounting": {
+    "partial": 38,
+    "strong": 97
+  },
+  "tune-cyber": {
+    "partial": 33,
+    "strong": 93
+  },
+  "tune-data": {
+    "partial": 24,
+    "strong": 94
+  },
+  "tune-hr": {
+    "partial": 31,
+    "strong": 98
+  },
+  "tune-itsupport": {
+    "partial": 25,
+    "strong": 88
+  },
+  "tune-lab": {
+    "partial": 11,
+    "strong": 91
+  },
+  "tune-marketing": {
+    "partial": 27,
+    "strong": 91
+  },
+  "tune-mecheng": {
+    "partial": 24,
+    "strong": 90
+  },
+  "tune-nurse": {
+    "partial": 16,
+    "strong": 91
+  },
+  "tune-swe": {
+    "partial": 34,
+    "strong": 94
+  },
+  "tune-teacher": {
+    "partial": 22,
+    "strong": 85
+  }
+}

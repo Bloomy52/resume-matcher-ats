@@ -1,0 +1,12 @@
+Jess Park
+jess@example.com
+EDUCATION
+Arizona State University, BS Information Technology
+SKILLS
+HTML, CSS, Python, Git
+EXPERIENCE
+Campus Web Assistant
+- Updated 40+ WordPress pages
+PROJECTS
+Personal site
+- Built a portfolio site with HTML and CSS

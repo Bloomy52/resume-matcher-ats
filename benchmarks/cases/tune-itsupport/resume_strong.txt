@@ -1,0 +1,14 @@
+Chris Reed
+chris@example.com | 480-555-0102
+EDUCATION
+Mesa Community College, AAS Information Technology
+SKILLS
+Windows 11, macOS, Active Directory, Microsoft 365, ServiceNow, VPN, TCP/IP, DNS, DHCP, CompTIA A+
+EXPERIENCE
+Student IT Help Desk Technician
+- Resolved 25+ tickets per day by phone and email for faculty end users
+- Troubleshot printers, VPN and Wi-Fi, improving first call resolution 20%
+- Managed accounts in Active Directory; documented fixes in ServiceNow
+PROJECTS
+Home lab
+- Configured DNS and DHCP on a home network

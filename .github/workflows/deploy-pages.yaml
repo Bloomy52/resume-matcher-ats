@@ -32,8 +32,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run analyzer tests
-        run: python -m unittest test_analyzer -v
+      - name: Run unit tests
+        run: python -m unittest test_analyzer test_scoring -v
+
+      - name: Check scores against the benchmark
+        run: python benchmarks/run.py --check
+
+      # This runner is 64-bit, where Python needs about a third more memory than on a 32-bit Raspberry Pi OS.
+      # The limit is here to catch leaks and heavy imports; see benchmarks/README.md for Pi-sized numbers.
+      - name: Check memory use
+        run: python benchmarks/memory.py --limit 60
 
       - name: Build static demo
         run: python pages/build.py

@@ -1,0 +1,14 @@
+Maya Lopez
+maya@example.com | 602-555-0101
+EDUCATION
+Arizona State University, BS Business Data Analytics, May 2027
+SKILLS
+SQL, Python, R, Tableau, Power BI, Excel (pivot tables, VLOOKUP), Snowflake, dbt
+EXPERIENCE
+Data Analytics Intern, Banner Health
+- Built 6 Tableau dashboards used by 40+ managers to track patient wait times
+- Wrote SQL queries in Snowflake to clean 2M rows, reducing reporting time 35%
+- Presented findings to stakeholders weekly
+PROJECTS
+A/B test analysis
+- Ran statistical analysis in R on 12,000 sessions and communicated results
