@@ -4,10 +4,9 @@
 
 import unittest
 from analyzer import (
+    ENGINE_VERSION,
     clean_and_normalize,
     tokenize,
-    get_ngrams,
-    calculate_cosine_similarity,
     get_matching_keywords,
     analyze_resume_structure,
     analyze_cover_letter,
@@ -34,21 +33,6 @@ class TestAnalyzer(unittest.TestCase):
         self.assertIn("cpp", tokens)
         self.assertNotIn("and", tokens)
         self.assertNotIn("include", tokens)
-
-    def test_get_ngrams(self):
-        tokens = ["machine", "learning", "model"]
-        bigrams = get_ngrams(tokens, 2)
-        self.assertEqual(bigrams, ["machine learning", "learning model"])
-
-    def test_cosine_similarity(self):
-        doc1 = tokenize("Python developer with React experience")
-        doc2 = tokenize("React developer with Python skills")
-        similarity = calculate_cosine_similarity(doc1, doc2)
-        self.assertGreater(similarity, 0.5) # Highly similar
-        
-        doc3 = tokenize("Marketing manager and SEO specialist")
-        diff_similarity = calculate_cosine_similarity(doc1, doc3)
-        self.assertLess(diff_similarity, 0.2) # Very different
 
     def test_get_matching_keywords(self):
         job_desc = "Looking for a Python developer with React and communication skills."
@@ -146,6 +130,17 @@ class TestAnalyzer(unittest.TestCase):
         self.assertIn("suggestions", result)
         self.assertGreaterEqual(result["match_score"], 50)
 
+    def test_analysis_reports_requirements_and_engine_version(self):
+        result = get_ats_analysis("Built Flask apps in Python for 3 years", "Python Developer\nRequirements:\n- Python\n- Kubernetes")
+        by_name = {r["requirement"]: r for r in result["requirements"]}
+        self.assertEqual(by_name["python"]["status"], "met")
+        self.assertIn("Flask apps", by_name["python"]["evidence"])
+        self.assertEqual(by_name["kubernetes"]["status"], "missing")
+        self.assertEqual(result["engine_version"], ENGINE_VERSION)
+
+    def test_posting_without_requirements_is_an_error(self):
+        self.assertIn("error", get_ats_analysis("Python developer", "--- !!! ---"))
+
     def test_has_spring_framework(self):
         # Framework cases
         self.assertTrue(has_spring_framework("Looking for a Java developer with Spring Boot experience."))
@@ -197,31 +192,31 @@ class TestAnalyzer(unittest.TestCase):
         self.assertIn("spring", matched_words_match)
         self.assertNotIn("spring", missing_words_match)
 
-    def test_seasonal_calendar_words_fallback(self):
-        # Job description with high frequency of seasonal/calendar words and few standard skills.
-        # Fallback to high frequency words should NOT extract "summer" or "december" or "semester".
-        job_desc = "We have an internship for the summer. The summer is a great summer semester. This summer and december you will work on tasks, tasks, tasks, tasks, tasks."
+    def test_seasonal_calendar_words_ignored(self):
+        # Job description with many seasonal/calendar words and one skill that is not in the dictionary.
+        # The real requirement should be extracted, but not "summer" or "december" or "semester".
+        job_desc = "We have an internship for the summer. The summer is a great summer semester. This summer and december you will practice welding."
         resume = "Some candidate resume."
         
         matched, missing = get_matching_keywords(resume, job_desc)
         all_extracted = [item["keyword"] for item in matched] + [item["keyword"] for item in missing]
         
-        # 'tasks' should be extracted as fallback, but 'summer', 'december', 'semester' should be ignored
-        self.assertIn("tasks", all_extracted)
+        # 'welding' should be extracted, but 'summer', 'december', 'semester' should be ignored
+        self.assertIn("welding", all_extracted)
         self.assertNotIn("summer", all_extracted)
         self.assertNotIn("december", all_extracted)
         self.assertNotIn("semester", all_extracted)
 
     def test_graduation_dates_ignored(self):
         # Job description with graduation dates and class dates
-        job_desc = "Expected Graduation: May 2025. Graduation Date: 12/2026. Class of 2024. Basic knowledge of tasks, tasks, tasks, tasks, tasks."
+        job_desc = "Expected Graduation: May 2025. Graduation Date: 12/2026. Class of 2024. Basic knowledge of welding."
         resume = "Some candidate resume."
         
         matched, missing = get_matching_keywords(resume, job_desc)
         all_extracted = [item["keyword"] for item in matched] + [item["keyword"] for item in missing]
         
-        # 'tasks' should be extracted as fallback, but graduation terms, months, and years should be ignored
-        self.assertIn("tasks", all_extracted)
+        # 'welding' should be extracted, but graduation terms, months, and years should be ignored
+        self.assertIn("welding", all_extracted)
         self.assertNotIn("graduation", all_extracted)
         self.assertNotIn("expected", all_extracted)
         self.assertNotIn("may", all_extracted)

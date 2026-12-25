@@ -94,6 +94,8 @@ function assertGoodResult(res) {
   assert.equal(res.body.job_title, 'Python developer');
   assert.ok(typeof res.body.analysis === 'object' && res.body.analysis !== null);
   assert.ok(JSON.stringify(res.body.analysis).toLowerCase().includes('python'));
+  assert.ok(res.body.analysis.requirements.some((r) => r.requirement === 'python' && r.status === 'met'));
+  assert.ok(res.body.analysis.requirements.some((r) => r.requirement === 'kubernetes' && r.status === 'missing'));
 }
 
 test('analyzes a real PDF', () => {
