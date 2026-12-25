@@ -14,9 +14,9 @@ async function init() {
     const base = new URL('../', self.location.href);
 
     pyodide = await loadPyodide();
-    await pyodide.loadPackage(['micropip', 'lxml']);
+    await pyodide.loadPackage('micropip');
 
-    // pypdf and python-docx ship with the site, so PyPI is not needed at runtime.
+    // pypdf ships with the site, so PyPI is not needed at runtime.
     const manifest = await (await fetch(new URL('wheels/manifest.json', base))).json();
     const micropip = pyodide.pyimport('micropip');
     await micropip.install(manifest.wheels.map((w) => new URL(`wheels/${w}`, base).href));

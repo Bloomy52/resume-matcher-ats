@@ -19,7 +19,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUNDLED_PACKAGES = ['pypdf', 'python-docx']  # lxml and typing-extensions come from Pyodide
+BUNDLED_PACKAGES = ['pypdf']
 PY_SOURCES = [ROOT / name for name in (
     'analyzer.py', 'posting.py', 'scoring.py', 'skills.py', 'term_weights.txt', 'demo_core.py', 'pages/bridge.py')]
 

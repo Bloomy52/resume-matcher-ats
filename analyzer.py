@@ -7,9 +7,9 @@ import io
 import os
 import json
 import urllib.request
-import urllib.parse
+import zipfile
+from xml.etree import ElementTree
 from pypdf import PdfReader
-from docx import Document
 
 from scoring import Resume, extract_requirements, score_requirements
 from skills import CALENDAR, STOPWORDS, has_c_language, has_spring_framework, strip_graduation_dates
@@ -53,28 +53,65 @@ def extract_text_from_pdf(pdf_bytes):
         print(f"Error extracting PDF: {e}")
         return ""
 
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+_MAX_DOCUMENT_XML = 20 * 1024 * 1024  # a small .docx can unzip to something enormous
+
 def extract_text_from_docx(docx_bytes):
-    """Extracts text from DOCX bytes (paragraphs and tables, in document order). Returns empty string on error."""
+    """
+    Extracts text from DOCX bytes (paragraphs and tables, in document order). Returns empty string on error.
+    A .docx is a zip with the text in word/document.xml, so the standard library is enough. python-docx
+    left about 1 MiB of uncollected XML objects behind per upload.
+    """
     try:
-        doc = Document(io.BytesIO(docx_bytes))
+        with zipfile.ZipFile(io.BytesIO(docx_bytes)) as archive:
+            if archive.getinfo("word/document.xml").file_size > _MAX_DOCUMENT_XML:
+                raise ValueError("document.xml is too large")
+            xml = archive.read("word/document.xml")
+        if b"<!DOCTYPE" in xml[:1024]:
+            raise ValueError("unexpected DOCTYPE")
         lines = []
-        for block in doc.iter_inner_content():
-            if hasattr(block, "rows"):
-                # Many resume templates keep skills/experience in tables; merged cells repeat, so de-duplicate per row
-                for row in block.rows:
-                    seen = []
-                    for cell in row.cells:
-                        text = cell.text.strip()
-                        if text and text not in seen:
-                            seen.append(text)
-                    if seen:
-                        lines.append("\n".join(seen))
-            elif block.text:
-                lines.append(block.text)
+        _collect_docx_lines(ElementTree.fromstring(xml).find(_W + "body"), lines)
         return "\n".join(lines).strip()
     except Exception as e:
         print(f"Error extracting DOCX: {e}")
         return ""
+
+def _collect_docx_lines(parent, lines):
+    """Walks the document in reading order, adding one entry per non-empty paragraph."""
+    for node in parent:
+        if node.tag == _W + "p":
+            text = _docx_paragraph_text(node)
+            if text.strip():
+                lines.append(text)
+        elif node.tag == _W + "tr":
+            # Many resume templates keep skills/experience in tables; merged cells repeat, so de-duplicate per row
+            cells = []
+            for child in node:
+                cell_lines = []
+                _collect_docx_lines([child] if child.tag == _W + "p" else child, cell_lines)
+                cell_text = "\n".join(cell_lines).strip()
+                if cell_text and cell_text not in cells:
+                    cells.append(cell_text)
+            lines.extend(cells)
+        elif len(node):
+            _collect_docx_lines(node, lines)
+
+def _docx_paragraph_text(node):
+    parts = []
+    for child in node:
+        if child.tag == _W + "t":
+            parts.append(child.text or "")
+        elif child.tag == _W + "tab":
+            parts.append("\t")
+        elif child.tag in (_W + "br", _W + "cr"):
+            parts.append("\n")
+        elif child.tag == _W + "noBreakHyphen":
+            parts.append("-")
+        elif child.tag == _W + "p":  # a text box sits inside the paragraph it is anchored to
+            parts.append("\n" + _docx_paragraph_text(child))
+        elif not child.tag.endswith(("}Fallback", "}pPr")):  # Fallback repeats a text box for old Word versions
+            parts.append(_docx_paragraph_text(child))
+    return "".join(parts)
 
 def clean_and_normalize(text):
     """Cleans text by converting to lowercase, stripping graduation dates, and replacing special language terms."""

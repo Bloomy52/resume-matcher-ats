@@ -50,7 +50,7 @@ let analyzeJson;
 
 before(async () => {
   py = await loadPyodide();
-  await py.loadPackage(['micropip', 'lxml']);
+  await py.loadPackage('micropip');
 
   const wheelDir = path.join(site, 'wheels');
   const { wheels } = JSON.parse(fs.readFileSync(path.join(wheelDir, 'manifest.json'), 'utf8'));
@@ -72,13 +72,13 @@ function analyze(filename, bytes, jobDesc = JOB_DESC, jobTitle = '', name = '') 
 async function buildDocx(lines) {
   py.globals.set('_lines', lines);
   const proxy = await py.runPythonAsync(`
-import io
-from docx import Document
-doc = Document()
-for line in _lines.to_py():
-    doc.add_paragraph(line)
+import io, zipfile
+from xml.sax.saxutils import escape
+paragraphs = ''.join(f'<w:p><w:r><w:t>{escape(line)}</w:t></w:r></w:p>' for line in _lines.to_py())
 buf = io.BytesIO()
-doc.save(buf)
+with zipfile.ZipFile(buf, 'w') as z:
+    z.writestr('word/document.xml', '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+               f'<w:body>{paragraphs}</w:body></w:document>')
 buf.getvalue()
 `);
   const bytes = proxy.toJs();

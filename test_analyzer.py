@@ -2,7 +2,10 @@
 # Copyright (c) 2026 Louie Bloomberg
 # SPDX-License-Identifier: AGPL-3.0-only
 
+import contextlib
+import io
 import unittest
+import zipfile
 from analyzer import (
     ENGINE_VERSION,
     clean_and_normalize,
@@ -15,6 +18,16 @@ from analyzer import (
     extract_text_from_docx,
     has_c_language
 )
+
+def paragraph(text):
+    return f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>"
+
+def make_docx(body, prefix=""):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr("word/document.xml", prefix + '<w:document xmlns:w="http://schemas.openxmlformats.org/'
+                         f'wordprocessingml/2006/main"><w:body>{body}</w:body></w:document>')
+    return buf.getvalue()
 
 class TestAnalyzer(unittest.TestCase):
 
@@ -272,18 +285,23 @@ class TestAnalyzer(unittest.TestCase):
         self.assertTrue(cl["has_signoff"])
 
     def test_docx_extraction_includes_tables_in_order(self):
-        import io
-        from docx import Document
-        doc = Document()
-        doc.add_paragraph("Jane Doe")
-        table = doc.add_table(rows=1, cols=2)
-        table.rows[0].cells[0].text = "Skills"
-        table.rows[0].cells[1].text = "Python, SQL"
-        doc.add_paragraph("Education")
-        buf = io.BytesIO()
-        doc.save(buf)
-        text = extract_text_from_docx(buf.getvalue())
+        text = extract_text_from_docx(make_docx(
+            paragraph("Jane Doe")
+            + "<w:tbl><w:tr><w:tc>" + paragraph("Skills") + "</w:tc><w:tc>" + paragraph("Python, SQL") + "</w:tc>"
+            + "<w:tc>" + paragraph("Skills") + "</w:tc></w:tr></w:tbl>"
+            + paragraph("Education")))
         self.assertEqual(text.splitlines(), ["Jane Doe", "Skills", "Python, SQL", "Education"])
+
+    def test_docx_extraction_reads_runs_tabs_and_content_controls(self):
+        text = extract_text_from_docx(make_docx(
+            "<w:p><w:r><w:t>Py</w:t></w:r><w:r><w:t>thon</w:t><w:tab/><w:t>SQL</w:t></w:r></w:p>"
+            + "<w:sdt><w:sdtContent>" + paragraph("Template field") + "</w:sdtContent></w:sdt>"))
+        self.assertEqual(text.splitlines(), ["Python\tSQL", "Template field"])
+
+    def test_docx_extraction_rejects_bad_files(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(extract_text_from_docx(b"not a zip"), "")
+            self.assertEqual(extract_text_from_docx(make_docx("", prefix='<!DOCTYPE x [<!ENTITY a "b">]>')), "")
 
     def test_c_language_lowercase_only_in_context(self):
         self.assertTrue(has_c_language("Experienced c developer"))
