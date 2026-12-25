@@ -406,7 +406,7 @@ def get_ats_analysis(resume_text, job_desc_text, cover_letter_text=None, parser_
     # 3. Analyze cover letter if provided
     cl_metrics = analyze_cover_letter((cover_letter_text or "")[:MAX_TEXT_CHARS], job_desc_text, resume_text)
     
-    # 4. Calculate Interview Likelihood
+    # 4. Application readiness. Stored under its old names so saved scans still load
     # A mix of match score, structure completeness, and metrics presence.
     likelihood_val = match_score
     if struct_metrics["metrics_count"] >= 3:
