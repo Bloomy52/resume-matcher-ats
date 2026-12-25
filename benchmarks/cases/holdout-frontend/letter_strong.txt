@@ -1,0 +1,12 @@
+Hello,
+
+I'm applying for the Front-End Developer contract. The part of your posting about turning Figma designs into reusable components is how I spent my last internship.
+
+At Sunbeam Apps I built 25 React components in TypeScript from our designer's Figma files. The checkout flow failed an accessibility audit during my second week, so I reworked its HTML and focus order until it met WCAG AA. I also split the bundle and lazy-loaded images, which cut page load time by 38%.
+
+Every component shipped with Jest tests, and I wrote Cypress tests for the checkout path after a CSS change broke it once. We reviewed all code through Git pull requests, and I got better at asking questions early instead of defending a big diff late.
+
+I recently built a trail finder with Next.js, Tailwind and GraphQL, and the code is on my GitHub. I'd be happy to walk you through any of it. Thanks for your time.
+
+Sincerely,
+Zoe Lin
