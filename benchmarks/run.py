@@ -95,6 +95,33 @@ def accuracy(title, cases):
     return rows
 
 
+def letter_score(letter, posting):
+    return analyzer.analyze_cover_letter(letter, posting)['cl_score']
+
+
+def cover_letters(cases):
+    """A letter written for the job should beat a vague one, and both should beat one that fits any job."""
+    read = lambda path: path.read_text(encoding='utf-8')
+    generic, template = (read(HERE / 'letters' / f'{name}.txt') for name in ('generic', 'template'))
+    letters = {f.parent.name: (read(f), read(f.with_name('letter_weak.txt'))) for f in sorted(HERE.glob('cases/*/letter_strong.txt'))}
+    print(f"\nCover letters\n{'case':22}{'strong':>8}{'weak':>6}{'generic':>9}{'template':>10}{'other job':>11}{'drift':>7}")
+    rows = {}
+    for name, (strong, weak) in letters.items():
+        posting = cases[name][0]
+        r = rows[name] = {'letter_strong': letter_score(strong, posting), 'letter_weak': letter_score(weak, posting),
+                          'generic': letter_score(generic, posting), 'template': letter_score(template, posting),
+                          'other_max': max(letter_score(other[0], posting) for key, other in letters.items() if key != name)}
+        r['drift'] = 0
+        for letter, expected in ((strong, r['letter_strong']), (weak, r['letter_weak'])):
+            same = [letter_score(letter, posting + BOILERPLATE)] + [letter_score(changed, posting) for changed in (
+                _wrap(letter, 60), analyzer.extract_text_from_docx(make_docx(letter)), analyzer.extract_text_from_pdf(make_pdf(letter)))]
+            r['drift'] = max([r['drift']] + [abs(s - expected) for s in same])
+        print(f"{name:22}{r['letter_strong']:>8}{r['letter_weak']:>6}{r['generic']:>9}{r['template']:>10}{r['other_max']:>11}{r['drift']:>7}")
+    print(f"{'average':22}" + ''.join(f"{mean(r[k] for r in rows.values()):>{w}}" for k, w in (
+        ('letter_strong', 8), ('letter_weak', 6), ('generic', 9), ('template', 10), ('other_max', 11), ('drift', 7))))
+    return rows
+
+
 def _wrap(text, width):
     return '\n'.join(textwrap.fill(line, width) if line.strip() else line for line in text.splitlines())
 
@@ -199,16 +226,19 @@ def main():
     if args.skillspan:
         accuracy('Real postings (SkillSpan)', load_skillspan(args.skillspan))
     drift = consistency(cases)
+    letters = cover_letters(cases)
 
     results = {name: {'strong': r['strong'], 'partial': r['partial']} for name, r in {**tune, **holdout}.items()}
+    for name, r in letters.items():
+        results[name].update(letter_strong=r['letter_strong'], letter_weak=r['letter_weak'])
     if args.write:
         EXPECTED.write_text(json.dumps(results, indent=2, sort_keys=True) + '\n', encoding='utf-8')
         print(f"\nwrote {EXPECTED.relative_to(HERE.parent)}")
     if args.check:
-        sys.exit(check(results, {**tune, **holdout}, drift))
+        sys.exit(check(results, {**tune, **holdout}, drift, letters))
 
 
-def check(results, rows, drift):
+def check(results, rows, drift, letters):
     problems = []
     if EXPECTED.exists():
         expected = json.loads(EXPECTED.read_text(encoding='utf-8'))
@@ -221,6 +251,11 @@ def check(results, rows, drift):
             problems.append(f"{name}: strong and partial are {r['strong'] - r['partial']} points apart")
         if r['wrong_max'] > 35:
             problems.append(f"{name}: a wrong-field resume scored {r['wrong_max']}")
+    for name, r in letters.items():
+        if r['letter_strong'] < 80 or r['letter_strong'] - r['letter_weak'] < 30:
+            problems.append(f"{name}: strong letter scored {r['letter_strong']}, weak one {r['letter_weak']}")
+        if max(r['generic'], r['template']) > 25 or r['other_max'] > 60 or r['drift']:
+            problems.append(f"{name}: a letter that is not for this job scored too high, or a score drifted")
     problems += [f"'{k}' moved a score by {v} points" for k, v in drift.items() if v > 3]
     print('\nFAILED\n  ' + '\n  '.join(problems) if problems else '\nAll quality gates passed.')
     return 1 if problems else 0

@@ -1,0 +1,12 @@
+Dear Ms. Alvarez,
+
+I am excited to apply for the Financial Analyst I position at Saguaro Credit Union. I have been a member since high school, and I would like to help the finance team that keeps it member-owned.
+
+Last summer at Desert Logistics I built a three-statement financial model in Excel that leadership used to plan a $2.4 million budget. I prepared monthly variance reports for five departments and pulled the expense data myself with SQL. One report showed that freight costs were running 12% over budget. I presented it to the operations manager, and we renegotiated the contract the next month.
+
+In class I forecasted quarterly revenue for a local retailer and came within 4% of the actual result. I also turned that forecast into a Power BI dashboard so the owner could update it without me.
+
+I would welcome the chance to talk about how I can support your budgeting and forecasting process. Thank you for your time.
+
+Sincerely,
+Marcus Bell

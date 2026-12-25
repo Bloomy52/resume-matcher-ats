@@ -1,0 +1,12 @@
+Dear Hiring Manager,
+
+I am applying for the Software Engineer Intern role. Your posting asks for someone who can ship features across a web platform and work with REST APIs, and that is what I did last summer.
+
+As a software engineering intern, I built three REST APIs in Java that served 10,000 requests a day. I also shipped React features to 500 users and reviewed pull requests from two teammates, which cut the bugs we found after release by 30%. When our deployments kept breaking on Fridays, I moved them to Docker and set up CI/CD on AWS so every change was tested first.
+
+Outside work I wrote a campus events app in TypeScript with a SQL backend. Choosing the right data structures took its search from two seconds to under a tenth of a second, and it taught me to measure before I optimize.
+
+I would love to talk about how I could help your team this summer. Thank you for your time.
+
+Sincerely,
+Sam Patel

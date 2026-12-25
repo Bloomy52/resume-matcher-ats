@@ -116,6 +116,9 @@ const elements = {
     coverletterEmptyState: document.getElementById('coverletter-empty-state'),
     resClScore: document.getElementById('res-cl-score'),
     resClStatus: document.getElementById('res-cl-status'),
+    resClBreakdownBox: document.getElementById('res-cl-breakdown-box'),
+    resClBreakdown: document.getElementById('res-cl-breakdown'),
+    resClAddressed: document.getElementById('res-cl-addressed'),
     resClCheckGreeting: document.getElementById('res-cl-check-greeting'),
     resClCheckSignoff: document.getElementById('res-cl-check-signoff'),
     resClCheckLength: document.getElementById('res-cl-check-length'),
@@ -728,6 +731,8 @@ function renderCoverLetterResult() {
     // Length pass
     updateClCheckItem(elements.resClCheckLength, cl.length_status === "Good");
     
+    renderClBreakdown(cl);
+    
     // Suggestions
     elements.resClSuggestionsList.innerHTML = '';
     if (cl.suggestions.length === 0) {
@@ -749,11 +754,39 @@ function renderCoverLetterResult() {
                     <span class="suggestion-prio-tag tag-medium">Medium Priority</span>
                     <span class="suggestion-type-label">COVER LETTER GAP</span>
                 </div>
-                <p class="suggestion-message">${s}</p>
+                <p class="suggestion-message">${escapeHTML(s)}</p>
             `;
             elements.resClSuggestionsList.appendChild(item);
         });
     }
+}
+
+const CL_PARTS = {
+    relevance: 'Talks about what the job needs',
+    evidence: 'Backs it up with real examples',
+    tailoring: 'Written for this role and company',
+    format: 'Greeting, sign-off and length'
+};
+
+function renderClBreakdown(cl) {
+    elements.resClBreakdownBox.classList.toggle('hidden', !cl.breakdown);
+    if (!cl.breakdown) return;
+
+    elements.resClBreakdown.innerHTML = Object.entries(CL_PARTS).map(([key, label]) => {
+        const part = cl.breakdown[key];
+        return `
+            <div class="cl-part">
+                <div class="requirement-heading">
+                    <span>${label}</span>
+                    <span class="requirement-status">${part.score} / ${part.max}</span>
+                </div>
+                <div class="likelihood-progress-bar">
+                    <div class="likelihood-progress-fill" style="width: ${100 * part.score / part.max}%"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+    elements.resClAddressed.textContent = cl.addressed.length ? `Covers: ${cl.addressed.join(', ')}` : '';
 }
 
 function updateClCheckItem(el, isPass) {

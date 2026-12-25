@@ -92,6 +92,7 @@ def main():
             print(f"{'MiB (PSS)':28}{'worker':>8}{'worker + master':>16}")
             report('idle')
             fields = {'job_description': posting}
+            letter = (HERE / 'cases' / 'tune-swe' / 'letter_strong.txt').read_bytes()
             upload({'resume': ('resume.txt', b'Python SQL Excel developer')}, fields)
             report('after 1 text scan')
             upload({'resume': ('resume.docx', docx)}, fields)
@@ -100,7 +101,7 @@ def main():
             report('after 1 PDF scan')
             for i in range(args.scans):
                 name, data = (('resume.pdf', pdf), ('resume.docx', docx))[i % 2]
-                upload({'resume': (name, data)}, fields)
+                upload({'resume': (name, data), 'cover_letter': ('letter.txt', letter)}, fields)
             report(f'after {args.scans} more scans')
         finally:
             server.send_signal(signal.SIGTERM)
