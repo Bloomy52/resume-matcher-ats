@@ -1,0 +1,10 @@
+Hello Hiring Team,
+
+I am applying for the Front-End Developer role. I like making websites and I think front-end is the most fun part of coding.
+
+I know HTML, CSS and JavaScript and I have started learning React. I am a perfectionist and I care about how things look. I am sure I can pick up whatever tools your team uses.
+
+Thank you and have a great day.
+
+Sincerely,
+Max

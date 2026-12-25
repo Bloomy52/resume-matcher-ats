@@ -1,0 +1,12 @@
+Dear IT Hiring Team,
+
+I would like to join you as an IT Help Desk Technician. I already do this work for my college, where I resolve more than 25 tickets a day by phone and email.
+
+Most of those tickets involve Windows 11, printers and VPN connections. Last fall I noticed that one VPN error kept coming back, so I traced it to a DNS setting, documented the fix in ServiceNow and shared it with the other technicians. Repeat calls for that problem dropped by half. I also manage accounts in Active Directory and Microsoft 365 for about 900 faculty and staff.
+
+At home I built a small lab to practice networking, including DHCP and DNS, while I studied for the CompTIA A+ exam, which I passed in October.
+
+People usually call the help desk on a bad day. I like being the person who fixes it calmly and explains what happened in plain words. Thank you for considering me.
+
+Sincerely,
+Chris Reed
