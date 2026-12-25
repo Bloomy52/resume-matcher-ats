@@ -1,0 +1,6 @@
+Data Analyst Intern
+About us: We are a fast growing healthcare company with a passion for making a difference. Go above and beyond with the rest of our team!
+Responsibilities: Build dashboards in Tableau and Power BI. Write SQL queries to extract and clean data from Snowflake. Present insights to stakeholders. Perform statistical analysis in R or Python.
+Requirements: Pursuing a Bachelor's degree in Business Analytics, Statistics, or related field. Proficiency in Excel (pivot tables, VLOOKUP). Experience with SQL. Strong communication skills.
+Preferred: dbt, Airflow, A/B testing.
+We are an equal opportunity employer. Benefits include medical, dental, vision, 401k match.

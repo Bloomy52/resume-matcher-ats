@@ -1,0 +1,14 @@
+Marcus Bell
+marcus@example.com | 602-555-0141
+EDUCATION
+Arizona State University, B.S. Finance, 2026
+EXPERIENCE
+Finance Intern, Desert Logistics
+• Built a three-statement financial model in Excel used to plan a $2.4M budget
+• Prepared monthly budget-to-actual variance reports for 5 departments
+• Queried expense data with SQL and presented findings to managers
+PROJECTS
+Revenue forecast
+• Forecasted quarterly revenue within 4% using regression
+SKILLS
+Excel, SQL, Power BI, budgeting, forecasting

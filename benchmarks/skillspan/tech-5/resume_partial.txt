@@ -1,0 +1,12 @@
+Lily Snow
+lily@example.com
+EDUCATION
+Mesa Community College, AS Mathematics
+EXPERIENCE
+Math Tutor
+- Tutored 20 students in algebra
+PROJECTS
+Grade calculator
+- Wrote a Python script to average scores
+SKILLS
+Python, Excel, communication

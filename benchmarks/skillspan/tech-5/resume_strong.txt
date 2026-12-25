@@ -1,0 +1,14 @@
+Ravi Nair
+ravi@example.com
+EDUCATION
+Arizona State University, BS Computer Science
+EXPERIENCE
+Research Assistant, Imaging Lab
+- Wrote Python services with OpenCV and NumPy to detect roads in aerial images
+- Trained a machine learning model that raised accuracy 12%
+- Used multiprocessing to cut run time from 40 to 9 minutes
+PROJECTS
+Map portal
+- Built a Django app backed by PostgreSQL and PostGIS, deployed on AWS
+SKILLS
+Python, Django, PostgreSQL, OpenCV, NumPy, computer vision, English, teamwork

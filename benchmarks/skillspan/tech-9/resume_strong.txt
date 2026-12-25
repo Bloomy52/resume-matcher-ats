@@ -1,0 +1,12 @@
+Arjun Mehta
+arjun@example.com
+EDUCATION
+University of Arizona, Bachelor of Science in Management Information Systems
+EXPERIENCE
+BI Intern, Utility Company
+- Built 9 Power BI reports and wrote DAX measures for operations leaders
+- Designed a star-schema data model in Azure Analysis Services
+- Tuned slow reports, cutting refresh time 45%
+- Joined sprint planning, scrum and code reviews on an Agile team
+SKILLS
+Power BI, DAX, SQL, data modeling, Azure, CI/CD, DevOps basics, English

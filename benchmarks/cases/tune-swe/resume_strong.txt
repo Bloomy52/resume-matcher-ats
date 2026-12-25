@@ -1,0 +1,14 @@
+Sam Patel
+sam@example.com | 602-555-0105
+EDUCATION
+Arizona State University, BS Computer Science
+SKILLS
+Java, Python, TypeScript, React, Git, SQL, AWS, Docker, GraphQL
+EXPERIENCE
+Software Engineering Intern
+- Built REST APIs in Java serving 10k requests per day
+- Shipped React features and reviewed pull requests, reducing bugs 30%
+- Deployed services to AWS with Docker and CI/CD
+PROJECTS
+Campus app
+- Developed a TypeScript app with 500+ users; applied data structures and algorithms

@@ -1,0 +1,13 @@
+Mechanical Engineering Intern
+Responsibilities
+- Create 3D models and drawings in SolidWorks
+- Support prototype testing and document test results
+- Work with machinists on design for manufacturing
+Requirements
+- Pursuing a BS in Mechanical Engineering
+- Experience with SolidWorks or Fusion 360
+- Understanding of GD&T and tolerance analysis
+- Familiarity with MATLAB
+Preferred
+- FEA experience in ANSYS
+- 3D printing or CNC machining
