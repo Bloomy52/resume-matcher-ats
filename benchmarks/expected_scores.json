@@ -29,15 +29,15 @@
   },
   "tune-cyber": {
     "partial": 33,
-    "strong": 92
+    "strong": 93
   },
   "tune-data": {
     "partial": 24,
     "strong": 94
   },
   "tune-hr": {
-    "partial": 27,
-    "strong": 95
+    "partial": 31,
+    "strong": 98
   },
   "tune-itsupport": {
     "partial": 25,
@@ -45,7 +45,7 @@
   },
   "tune-lab": {
     "partial": 11,
-    "strong": 90
+    "strong": 91
   },
   "tune-marketing": {
     "partial": 27,
@@ -53,11 +53,11 @@
   },
   "tune-mecheng": {
     "partial": 24,
-    "strong": 89
+    "strong": 90
   },
   "tune-nurse": {
     "partial": 16,
-    "strong": 90
+    "strong": 91
   },
   "tune-swe": {
     "partial": 34,

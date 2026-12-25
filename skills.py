@@ -325,12 +325,22 @@ def stem(word):
         return word[:-1]
     if word in _IRREGULAR:
         return _IRREGULAR[word]
-    if len(word) > 3 and not word.endswith('ss'):
+    # Repeat, because endings stack up: 'administered' -> 'administer' -> 'administ', the same as 'administer'
+    for _ in range(3):
+        if len(word) <= 3 or word.endswith('ss'):
+            break
         for suffix, replacement in _SUFFIXES:
             if word.endswith(suffix) and len(word) - len(suffix) >= 3:
-                word = word[:-len(suffix)] + replacement
+                shorter = word[:-len(suffix)] + replacement
+                if shorter in ALL_SKILLS:  # 'restore' is not REST and 'reaction' is not React
+                    return word
+                word = shorter
                 break
-    return word[:-1] if len(word) > 4 and word[-1] == word[-2] and word[-1] not in 'sl' else word
+        else:
+            break
+        if len(word) > 4 and word[-1] == word[-2] and word[-1] not in 'sl':
+            word = word[:-1]
+    return word
 
 
 def words(canonical_text):

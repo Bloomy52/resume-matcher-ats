@@ -74,7 +74,13 @@ class TestRequirements(unittest.TestCase):
 
     def test_word_forms_share_a_stem(self):
         self.assertEqual(len({stem(w) for w in ("designing", "designed", "designs", "designer")}), 1)
+        for family in (("administer", "administers", "administered", "administering"), ("monitor", "monitored", "monitoring"),
+                       ("engineer", "engineers", "engineered", "engineering"), ("prepare", "prepared", "preparing"),
+                       ("medication", "medications"), ("coordinate", "coordinated", "coordinating", "coordinator")):
+            self.assertEqual(len({stem(w) for w in family}), 1, family)
         self.assertEqual(stem("dockers"), "docker")
+        for word, skill in (("restore", "rest"), ("reaction", "react"), ("goes", "go"), ("swiftly", "swift")):
+            self.assertNotEqual(stem(word), skill)
 
 
 class TestScore(unittest.TestCase):
