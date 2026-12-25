@@ -41,10 +41,10 @@ _CLICHES = re.compile(
 
 # Something the writer did, not something they are or hope to be
 _DID = re.compile(
-    r"\b(?:i|we|which|and|that)\s+(?:(?:also|then|personally|recently|successfully|just|later|once|even|both|regularly)\s+)*"
+    r"\b(?:(?:i|we)(?:'ve|'d)?|which|and|that)\s+(?:(?:have|has|had|been|also|then|personally|recently|successfully|just|later|once|even|both|regularly)\s+)*"
     r"(?!(?:need|proceed|feed|succeed|exceed|speed|indeed|interested|excited|motivated|dedicated|skilled|experienced|organized|"
-    r"attached|enclosed|believed|wanted|loved|enjoyed|hoped|liked|looked|needed|admired|applied|decided|used)\b)"
-    r"(?:[a-z]{2,}ed|built|led|wrote|ran|made|taught|grew|cut|won|sold|drew|kept|held|brought|found|set|put|began|took|gave|met|spent|"
+    r"attached|enclosed|advanced|started|detailed|varied|related|limited|unmatched|believed|wanted|loved|enjoyed|hoped|liked|looked|needed|admired|applied|decided|used)\b)"
+    r"(?:[a-z]{2,}ed|built|done|written|driven|spoken|grown|taken|given|shown|begun|led|wrote|ran|made|taught|grew|cut|won|sold|drew|kept|held|brought|found|set|put|began|took|gave|met|spent|"
     r"spoke|shot|split|dealt|oversaw|rebuilt|rewrote|earned|went|saw|noticed)\b", re.IGNORECASE)
 # 'I resolve 25 tickets a day' counts too, but only next to a number
 _DOES = re.compile(
@@ -105,7 +105,7 @@ def _copied_share(letter, posting):
 
 
 def _is_soft(requirement):
-    return all(term in SOFT_SKILLS for option in requirement['options'] for term in option)
+    return requirement['kind'] != 'degree' and all(term in SOFT_SKILLS for option in requirement['options'] for term in option)
 
 
 def analyze_cover_letter(letter, posting, resume_text=None):
@@ -113,6 +113,7 @@ def analyze_cover_letter(letter, posting, resume_text=None):
     if not letter or not letter.strip():
         return None
 
+    letter = letter.replace('’', "'")
     word_count = len(letter.split())
     sentences = _sentences(letter)
     requirements = [r for r in extract_requirements(posting) if not _is_soft(r)]

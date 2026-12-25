@@ -82,6 +82,20 @@ class TestCoverLetter(unittest.TestCase):
         self.assertGreater(analyze_cover_letter(lines, POSTING)["breakdown"]["evidence"]["score"], 0)
         self.assertEqual(analyze_cover_letter("I love SQL and Excel.", POSTING)["breakdown"]["evidence"]["score"], 0)
 
+    def test_present_perfect_counts_like_simple_past(self):
+        evidence = lambda opening: analyze_cover_letter(f"Dear team,\n{opening} SQL reports for 12 clinics.\nThanks,\nJo", POSTING)["breakdown"]["evidence"]["score"]
+        self.assertGreater(evidence("I built"), 0)
+        for opening in ("I have built", "I've built", "I\u2019ve built", "I have also written"):
+            self.assertEqual(evidence(opening), evidence("I built"), opening)
+
+    def test_having_skills_is_not_an_achievement(self):
+        for claim in ("I have advanced Excel skills.", "I have started learning SQL."):
+            self.assertEqual(analyze_cover_letter(claim, POSTING)["breakdown"]["evidence"]["score"], 0, claim)
+
+    def test_degree_without_a_major_counts(self):
+        posting = "Analyst\nRequirements\n- Bachelor's degree\n- SQL"
+        self.assertIn("Bachelor's degree", analyze_cover_letter("I hold a bachelor's degree and know SQL.", posting)["addressed"])
+
     def test_find_company(self):
         self.assertEqual(find_company(POSTING), "Copper Mesa Health")
         self.assertEqual(find_company("Analyst\nCompany: Acme Corp\nSQL"), "Acme Corp")
