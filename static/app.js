@@ -242,7 +242,7 @@ function renderCandidateList() {
     elements.candidateList.innerHTML = '';
     
     if (state.candidates.length === 0) {
-        elements.candidateList.innerHTML = `<li class="empty-list-placeholder">No candidates scanned yet. Run a new scan to get started.</li>`;
+        elements.candidateList.innerHTML = `<li class="empty-list-placeholder">No scans yet. Add your resume and a job posting to get started.</li>`;
         return;
     }
     
@@ -257,8 +257,8 @@ function renderCandidateList() {
         
         li.innerHTML = `
             <div class="candidate-item-info">
-                <span class="cand-item-name">${escapeHTML(cand.name)}</span>
-                <span class="cand-item-job">${escapeHTML(cand.job_title)}</span>
+                <span class="cand-item-name">${escapeHTML(cand.job_title)}</span>
+                <span class="cand-item-job">${escapeHTML(cand.name)}</span>
             </div>
             <div class="candidate-item-score ${scoreClass}">
                 ${cand.match_score}%
@@ -287,7 +287,7 @@ async function loadCandidateDetail(id) {
         renderAnalysisResults();
         closeMobileSidebar();
     } catch (error) {
-        alert("Error loading candidate analysis details.");
+        alert("Couldn't load that scan. Please try again.");
         console.error(error);
     }
 }
@@ -297,13 +297,13 @@ function showScanPanel() {
     state.activeCandidateId = null;
     renderCandidateList(); // Remove active highlights
     
-    elements.pageTitle.textContent = "Candidate Analyzer";
+    elements.pageTitle.textContent = "Check Your Resume";
     elements.panelResults.classList.remove('active');
     elements.panelScan.classList.add('active');
 }
 
 function showResultsPanel() {
-    elements.pageTitle.textContent = "ATS Fit Scan Results";
+    elements.pageTitle.textContent = "Your Results";
     elements.panelScan.classList.remove('active');
     elements.panelResults.classList.add('active');
 }
@@ -414,8 +414,7 @@ async function handleScanSubmit(e) {
 async function handleDeleteActiveCandidate() {
     if (!state.activeCandidateId) return;
     
-    const cName = state.currentAnalysis.name;
-    if (!confirm(`Are you sure you want to delete ${cName} from the database?`)) {
+    if (!confirm(`Delete your scan for ${state.currentAnalysis.job_title}? This can't be undone.`)) {
         return;
     }
     
@@ -431,7 +430,7 @@ async function handleDeleteActiveCandidate() {
         showScanPanel();
         closeMobileSidebar();
     } catch (error) {
-        alert("Error deleting candidate record.");
+        alert("Couldn't delete that scan. Please try again.");
         console.error(error);
     }
 }
@@ -478,10 +477,10 @@ function renderAnalysisResults() {
         else btn.classList.remove('active');
     });
     
-    // 1. Populate Candidate Info
-    elements.resCandidateName.textContent = c.name;
+    // 1. Job and contact details. The job comes first, since every scan is the same person
+    elements.resCandidateName.textContent = c.job_title;
     elements.resCandidateAvatar.textContent = getInitials(c.name);
-    elements.resCandidateTitle.textContent = c.job_title;
+    elements.resCandidateTitle.textContent = c.name;
     elements.resCandidateEmail.textContent = c.email || 'N/A';
     elements.resCandidatePhone.textContent = c.phone || 'N/A';
     
@@ -516,17 +515,17 @@ function renderAnalysisResults() {
     elements.resScoreRing.style.stroke = 'var(--color-primary)';
     if (analysis.match_score >= 80) {
         elements.resScoreRing.style.stroke = 'var(--color-success)';
-        elements.resScoreCaption.textContent = "High candidate alignment.";
+        elements.resScoreCaption.textContent = "Strong match. Polish and apply.";
     } else if (analysis.match_score >= 55) {
         elements.resScoreRing.style.stroke = 'var(--color-warning)';
-        elements.resScoreCaption.textContent = "Moderate alignment; gaps exist.";
+        elements.resScoreCaption.textContent = "Worth tailoring before you apply.";
     } else {
         elements.resScoreRing.style.stroke = 'var(--color-danger)';
-        elements.resScoreCaption.textContent = "Low alignment; review missing terms.";
+        elements.resScoreCaption.textContent = "Something big is missing.";
     }
     
-    // 3. Interview Likelihood bar
-    elements.resLikelihoodPct.textContent = `${analysis.likelihood_percentage}%`;
+    // 3. Application Readiness bar
+    elements.resLikelihoodPct.textContent = analysis.likelihood_percentage;
     elements.resLikelihoodBar.style.width = `${analysis.likelihood_percentage}%`;
     
     // 4. Composition Metadata

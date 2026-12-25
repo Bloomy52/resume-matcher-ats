@@ -243,13 +243,13 @@ function initApp() {
 
 function showScanPanel() {
     state.activeCandidateId = null;
-    elements.pageTitle.textContent = "Candidate Analyzer";
+    elements.pageTitle.textContent = "Check Your Resume";
     elements.panelResults.classList.remove('active');
     elements.panelScan.classList.add('active');
 }
 
 function showResultsPanel() {
-    elements.pageTitle.textContent = "ATS Fit Scan Results";
+    elements.pageTitle.textContent = "Your Results";
     elements.panelScan.classList.remove('active');
     elements.panelResults.classList.add('active');
 }
@@ -400,10 +400,10 @@ function renderAnalysisResults() {
         else btn.classList.remove('active');
     });
 
-    // 1. Populate Candidate Info
-    elements.resCandidateName.textContent = c.name;
+    // 1. Job and contact details. The job comes first, since every scan is the same person
+    elements.resCandidateName.textContent = c.job_title;
     elements.resCandidateAvatar.textContent = getInitials(c.name);
-    elements.resCandidateTitle.textContent = c.job_title;
+    elements.resCandidateTitle.textContent = c.name;
     elements.resCandidateEmail.textContent = c.email || 'N/A';
     elements.resCandidatePhone.textContent = c.phone || 'N/A';
 
@@ -438,17 +438,17 @@ function renderAnalysisResults() {
     elements.resScoreRing.style.stroke = 'var(--color-primary)';
     if (analysis.match_score >= 80) {
         elements.resScoreRing.style.stroke = 'var(--color-success)';
-        elements.resScoreCaption.textContent = "High candidate alignment.";
+        elements.resScoreCaption.textContent = "Strong match. Polish and apply.";
     } else if (analysis.match_score >= 55) {
         elements.resScoreRing.style.stroke = 'var(--color-warning)';
-        elements.resScoreCaption.textContent = "Moderate alignment; gaps exist.";
+        elements.resScoreCaption.textContent = "Worth tailoring before you apply.";
     } else {
         elements.resScoreRing.style.stroke = 'var(--color-danger)';
-        elements.resScoreCaption.textContent = "Low alignment; review missing terms.";
+        elements.resScoreCaption.textContent = "Something big is missing.";
     }
 
-    // 3. Interview Likelihood bar
-    elements.resLikelihoodPct.textContent = `${analysis.likelihood_percentage}%`;
+    // 3. Application Readiness bar
+    elements.resLikelihoodPct.textContent = analysis.likelihood_percentage;
     elements.resLikelihoodBar.style.width = `${analysis.likelihood_percentage}%`;
 
     // 4. Composition Metadata
