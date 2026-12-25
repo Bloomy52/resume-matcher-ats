@@ -100,6 +100,8 @@ const elements = {
     tabPanelCoverLetter: document.getElementById('tab-panel-coverletter'),
     
     // Keywords Results
+    resRequirementsBox: document.getElementById('res-requirements-box'),
+    resRequirementsList: document.getElementById('res-requirements-list'),
     resKwRatio: document.getElementById('res-kw-ratio'),
     resKwsMatched: document.getElementById('res-kws-matched'),
     resKwsMissing: document.getElementById('res-kws-missing'),
@@ -487,7 +489,7 @@ function renderAnalysisResults() {
             elements.resCandidateParser.textContent = 'Google Gemini';
             elements.resCandidateParser.className = 'parser-used-badge badge-gemini';
         } else {
-            elements.resCandidateParser.textContent = 'Local NLP';
+            elements.resCandidateParser.textContent = analysis.engine_version ? `Local NLP ${analysis.engine_version}` : 'Local NLP';
             elements.resCandidateParser.className = 'parser-used-badge badge-local';
         }
     }
@@ -543,6 +545,7 @@ function renderAnalysisResults() {
     
     // 5. Tabs Content Renders
     renderKeywords();
+    renderRequirements();
     renderSuggestions();
     renderCoverLetterResult();
 }
@@ -601,6 +604,29 @@ function renderKeywords() {
     }
 }
 
+// Render the requirement-by-requirement breakdown
+const REQUIREMENT_STATUS = { met: 'Met', partial: 'Partly met', missing: 'Not found' };
+const REQUIREMENT_SECTION = { title: 'Job title', required: 'Required', duties: 'Duty', preferred: 'Preferred', intro: 'Mentioned' };
+
+function renderRequirements() {
+    const requirements = state.currentAnalysis.analysis.requirements || [];
+    elements.resRequirementsBox.classList.toggle('hidden', requirements.length === 0);
+    elements.resRequirementsList.innerHTML = '';
+
+    [...requirements].sort((a, b) => b.weight - a.weight).forEach(r => {
+        const li = document.createElement('li');
+        li.className = `requirement-row req-${r.status}`;
+        li.innerHTML = `
+            <div class="requirement-heading">
+                <span class="requirement-name">${escapeHTML(r.requirement)}</span>
+                <span class="requirement-status">${REQUIREMENT_STATUS[r.status]}</span>
+            </div>
+            <p class="requirement-evidence">${REQUIREMENT_SECTION[r.section]}${r.evidence ? ` &middot; ${escapeHTML(r.evidence)}` : ''}</p>
+        `;
+        elements.resRequirementsList.appendChild(li);
+    });
+}
+
 // Render Suggestions & checklist
 function renderSuggestions() {
     const analysis = state.currentAnalysis.analysis;
@@ -631,7 +657,7 @@ function renderSuggestions() {
                     <span class="suggestion-prio-tag ${tagClass}">${s.priority} Priority</span>
                     <span class="suggestion-type-label">${s.type.toUpperCase()}</span>
                 </div>
-                <p class="suggestion-message">${s.message}</p>
+                <p class="suggestion-message">${escapeHTML(s.message)}</p>
             `;
             elements.resSuggestionsList.appendChild(item);
         });

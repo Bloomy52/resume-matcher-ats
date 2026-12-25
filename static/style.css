@@ -1206,6 +1206,52 @@ body {
     color: var(--color-danger);
 }
 
+/* Requirement breakdown */
+.requirements-box {
+    margin-top: 1.5rem;
+}
+
+.requirements-list {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+}
+
+.requirement-row {
+    padding: 0.65rem 0.85rem;
+    border-left: 3px solid var(--color-danger);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.requirement-row.req-met {
+    border-left-color: var(--color-success);
+}
+
+.requirement-row.req-partial {
+    border-left-color: var(--color-warning);
+}
+
+.requirement-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-weight: 600;
+}
+
+.requirement-status {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.requirement-evidence {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+}
+
+
 /* Suggestions Tab Layout */
 .suggestions-layout-grid {
     display: grid;
