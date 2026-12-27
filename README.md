@@ -1,6 +1,6 @@
 # Resume Matcher ATS
 
-Checks your resume the way a picky reader would: one job requirement at a time.
+A lightweight Python Flask app for comparing resumes and cover letters against a job description.
 
 > [!IMPORTANT]
 > This project is designed to be highly lightweight and resource-efficient. It is optimized to run on low-memory devices (such as a Raspberry Pi 2B) with a memory footprint target of **under 50MiB**.
