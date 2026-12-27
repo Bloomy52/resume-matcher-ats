@@ -29,7 +29,7 @@ def extract_candidate_info(resume_text):
     phone = phone_match.group(0) if phone_match else "N/A"
 
     lines = [line.strip() for line in resume_text.split('\n') if line.strip()]
-    name = "Unknown Candidate"
+    name = "Your Resume"
     if lines:
         for line in lines[:5]:
             if len(line) < 40 and not any(k in line.lower() for k in ["resume", "cv", "email", "phone", "http", "@", "+"]):
