@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resume Matcher ATS Dashboard</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
     <!-- Google Fonts: Outfit & Inter for premium typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -379,6 +379,14 @@
                             </div>
                             
                         </div>
+                        <!-- Requirement by requirement evidence (hidden for scans saved before engine 2.0) -->
+                        <div class="requirements-box hidden" id="res-requirements-box">
+                            <h3 class="sub-section-title">Requirement Breakdown</h3>
+                            <p class="sidebar-info-desc">What the posting asks for, heaviest first, and the line in your resume that answers it.</p>
+                            <ul class="requirements-list" id="res-requirements-list">
+                                <!-- Inject requirement rows -->
+                            </ul>
+                        </div>
                     </div>
                     
                     <!-- Tab Panel 2: Suggestions -->
@@ -518,6 +526,6 @@
             config: "{{ url_for('get_config') }}"
         };
     </script>
-    <script src="{{ url_for('static', filename='app.js') }}?v=2"></script>
+    <script src="{{ url_for('static', filename='app.js') }}?v=3"></script>
 </body>
 </html>

@@ -19,8 +19,9 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUNDLED_PACKAGES = ['pypdf', 'python-docx']  # lxml and typing-extensions come from Pyodide
-PY_SOURCES = [ROOT / 'analyzer.py', ROOT / 'demo_core.py', ROOT / 'pages' / 'bridge.py']
+BUNDLED_PACKAGES = ['pypdf']
+PY_SOURCES = [ROOT / name for name in (
+    'analyzer.py', 'posting.py', 'scoring.py', 'skills.py', 'term_weights.txt', 'demo_core.py', 'pages/bridge.py')]
 
 
 def replace_once(text, old, new):
@@ -66,7 +67,7 @@ def render_index(version):
     )
     html = replace_once(
         html,
-        "<script src=\"{{ url_for('static', filename='demo.js') }}?v=2\"></script>",
+        "<script src=\"{{ url_for('static', filename='demo.js') }}?v=3\"></script>",
         '<script src="pages/engine.js"></script>\n    <script src="static/demo.js"></script>',
     )
     html = re.sub(r"\{\{ url_for\('static', filename='([^']+)'\) \}\}", static_url, html)

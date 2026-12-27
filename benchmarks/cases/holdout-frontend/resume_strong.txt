@@ -1,0 +1,14 @@
+Zoe Lin
+zoe@example.com | github.com/zoelin-example
+EDUCATION
+Arizona State University, BS Software Engineering
+EXPERIENCE
+Front-End Intern, Sunbeam Apps
+- Built 25 reusable React components in TypeScript from Figma designs
+- Brought checkout flow to WCAG AA and cut page load time 38%
+- Wrote Jest and Cypress tests; reviewed code in Git pull requests
+PROJECTS
+Trail finder
+- Built with Next.js, Tailwind and GraphQL
+SKILLS
+React, TypeScript, HTML, CSS, Git, Jest, Storybook

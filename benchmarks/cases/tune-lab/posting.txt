@@ -1,0 +1,12 @@
+Laboratory Technician
+What you will do
+- Perform PCR, gel electrophoresis and ELISA assays
+- Prepare reagents and maintain lab equipment
+- Record data in a LIMS following GLP
+Requirements
+- BS in Biology, Biochemistry or related field
+- Experience with sterile technique and micropipetting
+- Attention to detail and accurate record keeping
+Preferred
+- Cell culture experience
+- Data analysis in R or GraphPad Prism

@@ -1,0 +1,12 @@
+Dana Kirk
+dana@example.com
+EDUCATION
+Arizona State University, BS Software Engineering
+EXPERIENCE
+QA Engineer Intern, Fintech Startup
+- Wrote test plans and 150+ test cases for a web app
+- Automated frontend tests in Cypress and backend tests in pytest
+- Ran exploratory and manual testing each sprint; tracked bugs in Jira
+- Built test environments with Docker and CircleCI
+SKILLS
+Cypress, Mocha, Chai, pytest, Docker, CircleCI, Agile, software QA

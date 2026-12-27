@@ -1,0 +1,13 @@
+Devin Cruz
+EDUCATION
+Arizona State University, BSE Mechanical Engineering
+PROJECTS
+Formula SAE
+- Modeled suspension uprights in SolidWorks and produced drawings with GD&T
+- Ran FEA in ANSYS, cutting part weight 18%
+- Prototyped brackets with 3D printing and CNC machining
+EXPERIENCE
+Lab Assistant
+- Tested 30+ samples and documented results, analyzing data in MATLAB
+SKILLS
+SolidWorks, ANSYS, MATLAB, GD&T

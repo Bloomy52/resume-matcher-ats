@@ -1,0 +1,11 @@
+Pat Moore
+EDUCATION
+Arizona State University, BS Physics
+EXPERIENCE
+Physics Tutor
+- Tutored 15 students weekly in mechanics
+PROJECTS
+Pendulum simulation
+- Simulated a pendulum in MATLAB and wrote up results
+SKILLS
+MATLAB, Python, Excel

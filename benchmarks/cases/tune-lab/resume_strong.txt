@@ -1,0 +1,13 @@
+Ivy Chen
+EDUCATION
+Northern Arizona University, BS Biology
+EXPERIENCE
+Undergraduate Research Assistant
+- Performed PCR and gel electrophoresis on 200+ samples
+- Prepared reagents and maintained cell culture using sterile technique
+- Recorded results in a LIMS and analyzed data in R
+PROJECTS
+Senior thesis
+- Ran ELISA assays with 95% reproducibility
+SKILLS
+PCR, ELISA, micropipetting, cell culture, GLP, R

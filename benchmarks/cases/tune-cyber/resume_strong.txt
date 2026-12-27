@@ -1,0 +1,15 @@
+Lena Brooks
+EDUCATION
+Grand Canyon University, BS Cybersecurity
+CERTIFICATIONS
+CompTIA Security+
+EXPERIENCE
+Student SOC Analyst
+- Monitored Splunk alerts and escalated 60+ security incidents
+- Investigated phishing reports, documenting each incident
+PROJECTS
+Home lab
+- Configured firewalls and Linux servers; mapped detections to MITRE ATT&CK
+- Automated log parsing with Python scripting
+SKILLS
+Splunk, Linux, Windows, Python, networking

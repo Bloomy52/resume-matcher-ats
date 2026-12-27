@@ -111,7 +111,8 @@ Do not use Flask debug mode in a production deployment.
 Run the analyzer test suite from the repository root:
 
 ```bash
-python -m unittest test_analyzer.py
+python -m unittest test_analyzer test_scoring
+python benchmarks/run.py --check
 ```
 
 Before submitting a pull request, make sure that:
@@ -121,7 +122,7 @@ Before submitting a pull request, make sure that:
 - Tests cover normal cases and relevant edge cases.
 - Changes to matching or parsing behavior do not unintentionally break existing behavior.
 
-When modifying `analyzer.py`, add or update tests in `test_analyzer.py`.
+When modifying `analyzer.py`, add or update tests in `test_analyzer.py`. For `posting.py`, `scoring.py`, or `skills.py`, use `test_scoring.py`. If a score is supposed to change, follow [benchmarks/README.md](benchmarks/README.md).
 
 ## What to Test
 

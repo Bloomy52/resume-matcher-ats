@@ -1,0 +1,13 @@
+SOC Analyst I
+Responsibilities
+- Monitor alerts in Splunk and escalate security incidents
+- Investigate phishing and malware reports
+- Maintain incident documentation
+Requirements
+- Knowledge of networking, firewalls and common attack techniques
+- Experience with a SIEM such as Splunk or Microsoft Sentinel
+- Familiarity with Linux and Windows
+- Security+ or equivalent certification
+Preferred
+- Python or PowerShell scripting
+- Knowledge of MITRE ATT&CK

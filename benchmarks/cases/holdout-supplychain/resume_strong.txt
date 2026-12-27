@@ -1,0 +1,15 @@
+Priya Shah
+priya@example.com
+EDUCATION
+Arizona State University, BS Supply Chain Management
+EXPERIENCE
+Procurement Intern, Copper State Manufacturing
+- Created 120+ purchase orders in SAP and tracked them to delivery
+- Monitored inventory for 300 SKUs, cutting stockouts 22%
+- Resolved late shipments with 14 suppliers and 3 carriers
+- Updated an on-time delivery KPI dashboard in Excel with PivotTables and VLOOKUP
+PROJECTS
+Lean Six Sigma yellow belt project
+- Reduced pick time 11% through process mapping
+SKILLS
+SAP, Excel, Lean, problem solving

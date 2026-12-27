@@ -1,0 +1,12 @@
+Elena Novak, PhD
+elena@example.com
+EDUCATION
+PhD, Microbiology
+EXPERIENCE
+Doctoral Researcher
+- Designed and analyzed quantitative phosphoproteomics experiments by mass spectrometry
+- Purified proteins from E. coli and characterized phosphorylation in vitro
+- Built vectors and phospho-mimetic mutants of Bacillus subtilis for in vivo assays
+- Published 4 papers on post-translational modification in bacteria
+SKILLS
+Mass spectrometry, proteomics, molecular biology, protein purification, English

@@ -1,0 +1,5 @@
+Software Engineer Intern
+Build and ship features across our web platform. You will write clean code, review pull requests and work with REST APIs.
+Requirements: Pursuing a degree in Computer Science. Experience with Java, Python or TypeScript. Familiarity with React, Git, SQL and AWS. Data structures and algorithms.
+Nice to have: Docker, Kubernetes, CI/CD, GraphQL.
+Equal opportunity employer.

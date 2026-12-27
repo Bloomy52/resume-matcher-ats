@@ -10,7 +10,7 @@ When I tested it on my Raspberry Pi 2B, the usage seemed to be around 32MiB with
 
 Key capabilities include:
 *   **Resume Parsing & Info Extraction:** Extracts candidate contact details (names, emails, phones) using regular expressions and heuristics.
-*   **Custom Match Metric Engine:** Computes a normalized TF-IDF Cosine Similarity and keyword matching rate entirely in pure Python without heavy NLP libraries.
+*   **Requirement Matching Engine:** Breaks the job description into separate requirements, checks each one against the resume, and shows the line that proves it. All in pure Python without heavy NLP libraries.
 *   **Structural Resume Audit:** Scans for essential headers, quantified impact metrics, and action verbs.
 *   **Cover Letter Evaluation:** Evaluates cover letters for greetings, sign-offs, keyword alignment, and formatting suggestions.
 *   **Pipeline Persistence:** Uses an SQLite database to store candidate info and match analysis.
@@ -21,7 +21,7 @@ Key capabilities include:
 
 *   **Runtime:** Python 3.11 or later
 *   **Web Framework:** Flask 3.1.3 or later
-*   **Text Extraction:** `pypdf` 6.16.1 or later (lightweight PDF parsing)  and `python-docx` 1.2.0 or later (lightweight Word parsing)
+*   **Text Extraction:** `pypdf` 7.2.0 or later (lightweight PDF parsing) and Python's own `zipfile` and `xml` modules for Word files
 *   **WSGI Server:** Gunicorn 26.1.0 or later (for production deployment)
 *   **Database:** SQLite3
 *   **Frontend:** HTML5, Vanilla CSS3 (Outfit & Inter fonts), Vanilla ES6 JavaScript
@@ -82,7 +82,12 @@ pip install --no-cache-dir -r requirements.txt
 ### 3. Run Tests
 Verify the analyzer logic and custom calculations:
 ```bash
-python -m unittest test_analyzer.py
+python -m unittest test_analyzer test_scoring
+```
+
+To check that the scores still make sense, run the benchmark too. See [benchmarks/README.md](benchmarks/README.md).
+```bash
+python benchmarks/run.py --check
 ```
 
 ### 4. Start the Web Server
@@ -101,6 +106,8 @@ To run the application in a production environment, use a WSGI server like **Gun
 ```bash
 gunicorn --workers 2 --bind 0.0.0.0:5000 app:app
 ```
+Start it from the project folder so it picks up `gunicorn.conf.py`, which loads the app once and shares it with the worker instead of loading it twice.
+
 For extremely low-memory systems (like a Raspberry Pi 2B target of `<50MiB`), you can run with 1 worker to minimize the memory footprint:
 ```bash
 gunicorn --workers 1 --bind 0.0.0.0:5000 app:app
@@ -141,9 +148,24 @@ If you have a `.env` file, replace `docker run --rm -it resume-matcher-ats` with
 
 This project uses a custom NLP algorithm to analyze your resumes and cover letters against the job description. A high-level overview is detailed below.
 
-- **Do the right skills show up?** This accounts for 60% of the score. Key skills from the job description are checked against the resume, with some wiggle room for typos or slight wording differences.
-- **Does the resume "sound like" the job?** This accounts for 40% of the score. The overall language and phrasing of the resume is compared against the job description to see how closely they align.
-- **Bonus points** for quantified wins (numbers, percentages), clean section headers, and a solid cover letter if you upload one.
+1. **Throw out the filler.** Benefits, "about us" blurbs and legal text don't describe the job, so they don't count.
+2. **Split the rest into requirements.** "Java, Python or TypeScript" is one requirement, and having any of the three is enough.
+3. **Decide what matters.** Required skills count the most, then day-to-day duties, then nice-to-haves. Rare words like "phlebotomy" count for more than common ones like "team".
+4. **Look for each one in the resume.** Different spellings (`k8s` and Kubernetes), word forms (designed and designing) and small typos all match. You can see every requirement and the resume line that answered it.
+5. **Add it up.** The score is the share of requirements you covered, stretched a little because even a great resume never echoes every line.
+
+As a rough guide, 80 and up is a strong match, 55 to 79 is worth tailoring, and below that something big is missing. The same resume and posting always get the same score.
+
+**Interview Likelihood** is the match score plus small bonuses for quantified wins (numbers, percentages), clean section headers, and a solid cover letter if you upload one.
+
+Scans you saved before version 0.5.0 used the old engine, so don't compare their scores with new ones. New scans show the engine version next to the parser name.
+
+### Data sources
+
+`term_weights.txt` holds the word weights. It was built with `tools/build_term_weights.py` from two sources:
+
+- This service uses the ESCO classification of the European Commission. Only word counts are used, so it is a modified version.
+- [SkillSpan](https://github.com/kris927b/SkillSpan), Copyright (c) 2023 Mike Zhang, MIT License.
 
 ---
 
@@ -152,7 +174,12 @@ This project uses a custom NLP algorithm to analyze your resumes and cover lette
 ```text
 .
 ├── .gitignore              # gitignore file for the repository. Includes Python Template and SQLite database
-├── analyzer.py             # Custom NLP scoring, keyword extraction, and structural parser
+├── analyzer.py             # Text extraction, structure checks, and the full report
+├── posting.py              # Splits a job description into sections and drops the filler
+├── scoring.py              # Turns a posting into requirements and scores the resume against them
+├── skills.py               # Skill dictionary, spelling variants, and word stemming
+├── term_weights.txt        # How much each word says about a job (generated)
+├── gunicorn.conf.py        # Memory settings Gunicorn loads automatically
 ├── app.py                  # Flask backend controller, SQLite database manager, and server routes
 ├── ats_database.db         # Local SQLite database (automatically initialized) - not included in git repository
 ├── THIRD-PARTY-NOTICES.txt # Third-party notices for the project
@@ -161,7 +188,10 @@ This project uses a custom NLP algorithm to analyze your resumes and cover lette
 ├── requirements.txt        # Python package requirements
 ├── systemd_setup.md        # Instructions for how to set up a systemd service for the WSGI server
 ├── demo_core.py            # Framework-free demo logic shared by the Flask and in-browser demos
-├── test_analyzer.py        # Comprehensive unit tests for all parser/analyzer functions
+├── test_analyzer.py        # Unit tests for the analyzer
+├── test_scoring.py         # Unit tests for posting parsing and requirement scoring
+├── benchmarks/             # Example jobs and resumes that check accuracy, consistency, and memory
+├── tools/                  # Script that rebuilds term_weights.txt
 ├── pyproject.toml          # Python packaging configuration
 ├── uv.lock                 # Lock file for uv server
 ├── pages/
@@ -200,6 +230,8 @@ This project uses a custom NLP algorithm to analyze your resumes and cover lette
 
 - **Upload size is capped at 5MB.** 5MB is larger than a resume and a cover letter combined. Why would you have a 5MB resume anyways?
 - **Concurrent writes are not supported.** We aren't using PostgreSQL here, so concurrent writes are not supported. Deal with it.
+- **It reads words, not meaning.** If the posting says "stakeholder engagement" and your resume says "kept clients happy", it won't connect the two. Messy postings with long company stories also score lower than tidy ones.
+- **English only.** The skill list and word weights are in English.
 - **PDF/DOCX Parsing.** Due to this being super lightweight, the text extraction algorithms don't do well with graphics, columns, tables, pictures, and fancy formatting. Keep it to boring paragraphs and bullet points. 
 
 Contributions addressing any of the above are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
@@ -207,7 +239,7 @@ Contributions addressing any of the above are welcome. See [CONTRIBUTING.md](CON
 ---
 
 ## Contributing
-Contributions are welcome! Please ensure any new features adhere to the low-memory guidelines. Avoid adding large package dependencies and write unit tests inside `test_analyzer.py` for any new logic in `analyzer.py`.
+Contributions are welcome! Please ensure any new features adhere to the low-memory guidelines. Avoid adding large package dependencies and write unit tests inside `test_analyzer.py` or `test_scoring.py` for any new logic. If you change how things are scored, read [benchmarks/README.md](benchmarks/README.md) first.
 By submitting a contribution, you agree that your contribution is licensed under AGPL-3.0-only.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for more details on contributing to the project.
