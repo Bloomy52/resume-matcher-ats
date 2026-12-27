@@ -1,29 +1,43 @@
 {
   "holdout-civil": {
+    "letter_strong": 90,
+    "letter_weak": 35,
     "partial": 30,
     "strong": 90
   },
   "holdout-design": {
+    "letter_strong": 86,
+    "letter_weak": 36,
     "partial": 26,
     "strong": 90
   },
   "holdout-finance": {
+    "letter_strong": 92,
+    "letter_weak": 33,
     "partial": 43,
     "strong": 96
   },
   "holdout-frontend": {
+    "letter_strong": 100,
+    "letter_weak": 45,
     "partial": 22,
     "strong": 93
   },
   "holdout-socialwork": {
+    "letter_strong": 97,
+    "letter_weak": 39,
     "partial": 37,
     "strong": 91
   },
   "holdout-supplychain": {
+    "letter_strong": 98,
+    "letter_weak": 37,
     "partial": 24,
     "strong": 90
   },
   "tune-accounting": {
+    "letter_strong": 95,
+    "letter_weak": 34,
     "partial": 38,
     "strong": 97
   },
@@ -40,6 +54,8 @@
     "strong": 98
   },
   "tune-itsupport": {
+    "letter_strong": 90,
+    "letter_weak": 38,
     "partial": 25,
     "strong": 88
   },
@@ -48,6 +64,8 @@
     "strong": 91
   },
   "tune-marketing": {
+    "letter_strong": 92,
+    "letter_weak": 49,
     "partial": 27,
     "strong": 91
   },
@@ -56,14 +74,20 @@
     "strong": 90
   },
   "tune-nurse": {
+    "letter_strong": 92,
+    "letter_weak": 36,
     "partial": 16,
     "strong": 91
   },
   "tune-swe": {
+    "letter_strong": 96,
+    "letter_weak": 41,
     "partial": 34,
     "strong": 94
   },
   "tune-teacher": {
+    "letter_strong": 95,
+    "letter_weak": 25,
     "partial": 22,
     "strong": 85
   }
